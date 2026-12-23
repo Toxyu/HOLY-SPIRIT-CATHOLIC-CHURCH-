@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   if (group) query.set("group_slug", `eq.${group}`);
   try {
     const response = await fetch(`${url.endsWith("/") ? url.slice(0, -1) : url}/rest/v1/church_events?${query}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      headers: { apikey: key },
       next: { revalidate: 60 },
     });
     if (!response.ok) return NextResponse.json({ error: "Unable to load published church activities." }, { status: 502 });
