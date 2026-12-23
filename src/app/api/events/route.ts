@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   });
   if (group) query.set("group_slug", `eq.${group}`);
   try {
-    const response = await fetch(`${url.replace(/\\/$/, "")}/rest/v1/church_events?${query}`, {
+    const response = await fetch(`${url.endsWith("/") ? url.slice(0, -1) : url}/rest/v1/church_events?${query}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       next: { revalidate: 60 },
     });
