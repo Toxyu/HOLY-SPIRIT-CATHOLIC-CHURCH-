@@ -1,0 +1,16 @@
+{
+  "name": "Holy Spirit Catholic Church",
+  "short_name": "Holy Spirit",
+  "description": "Digital parish, worship, youth and community platform for Holy Spirit Catholic Church, Ruai.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#102b22",
+  "theme_color": "#102b22",
+  "orientation": "portrait-primary",
+  "categories": [
+    "lifestyle",
+    "education",
+    "social"
+  ]
+}
