@@ -3,7 +3,7 @@ import {useMemo,useState} from "react";
 import styles from "@/app/portal.module.css";
 type Kind="giving"|"resources"|"calendar"|"community";
 const links=[{label:"Home",href:"/"},{label:"Youth",href:"/youth"},{label:"Giving",href:"/giving"},{label:"Resources",href:"/resources"},{label:"Calendar",href:"/calendar"},{label:"Community",href:"/community"}];
-const offerings=[{name:"Palm Sunday programme",price:20,kind:"PDF document"},{name:"Church songs collection",price:20,kind:"Songbook PDF"},{name:"Sunday readings",price:20,kind:"Readings PDF"}];
+const offerings=[{name:"Palm Sunday leaflets",price:20,kind:"PDF document"},{name:"Church songs collection",price:20,kind:"Songbook PDF"},{name:"Sunday readings",price:20,kind:"Readings PDF"}];
 const weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 export function PortalPage({kind}:{kind:Kind}){
  const [phone,setPhone]=useState("");const [amount,setAmount]=useState("20");const [selected,setSelected]=useState(offerings[0].name);const [tab,setTab]=useState("Tithe");const [offset,setOffset]=useState(0);const [chosen,setChosen]=useState<number|null>(null);
