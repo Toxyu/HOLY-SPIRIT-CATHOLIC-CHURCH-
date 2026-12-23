@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#12382c">
+	<meta name="referrer" content="no-referrer">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com; connect-src 'self'; upgrade-insecure-requests">
+	<title>Mass Song Copies | Holy Spirit Church Ruai</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+	<script src="site.js" defer></script>
+</head>
+<body class="archive-page">
+	<header class="archive-header">
+		<a href="index.html" aria-label="Back to main page">
+			<span class="archive-back-arrow" aria-hidden="true">&larr;</span>
+			<span>Back to main page</span>
+		</a>
+		<span>St Peter's Parish · Archdiocese of Nairobi</span>
+	</header>
+	<main class="archive-main" aria-labelledby="archive-title">
+		<p class="section-label">Parish resources</p>
+		<h1 class="archive-title" id="archive-title">Mass Song Copies</h1>
+		<p class="archive-intro">Enter your M-Pesa number to request payment. Copies remain locked until payment is confirmed.</p>
+		<p class="archive-quantity" id="archive-quantity"></p>
+		<div class="archive-payment-form" id="archive-payment-form">
+			<div class="archive-payment-fields">
+				<label class="archive-phone-label" for="payment-phone">M-Pesa phone number
+					<input id="payment-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+2547XXXXXXXX, 07XXXXXXXX or 01XXXXXXXX" pattern="(?:\+?254|0)(?:7|1)[0-9]{8}" title="Enter a Kenyan mobile number in +2547XXXXXXXX, 07XXXXXXXX, or 01XXXXXXXX format." required>
+				</label>
+				<p class="archive-total"><span>Total amount</span><strong id="copy-total">KSh 20</strong></p>
+			</div>
+			<button class="giving-button" type="button" data-archive-payment-request>Request M-Pesa prompt</button>
+		</div>
+		<p class="archive-payment-status" id="archive-payment-status" role="status" hidden></p>
+		<section class="weekly-resource-list" id="mass-song-copies-list" aria-label="Available Mass song copies" hidden>
+		</section>
+	</main>
+</body>
+</html>
