@@ -45,8 +45,11 @@ export default function HomePage() {
           <iframe
             src="https://www.youtube-nocookie.com/embed/IK5Q32-_1O0?autoplay=1&mute=1&controls=0&loop=1&playlist=IK5Q32-_1O0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1"
             title="Continuous Holy Spirit dove background video"
-            allow="autoplay; encrypted-media; picture-in-picture"\n            loading="eager"\n            referrerPolicy="strict-origin-when-cross-origin"
-            tabIndex={-1}\n            frameBorder="0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            loading="eager"
+            referrerPolicy="strict-origin-when-cross-origin"
+            tabIndex={-1}
+            frameBorder="0"
           />
         </div>
         <div className="hero-overlay" />
