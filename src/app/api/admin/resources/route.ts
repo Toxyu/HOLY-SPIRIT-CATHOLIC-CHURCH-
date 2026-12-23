@@ -1,0 +1,18 @@
+import {NextRequest,NextResponse} from "next/server";
+import {randomUUID} from "node:crypto";
+export const runtime="nodejs";
+export async function POST(request:NextRequest){
+ const access=request.cookies.get("church_access_token")?.value;const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+ if(!access||!url||!key)return NextResponse.json({error:"Sign in is required."},{status:401});
+ let storagePath="";
+ try{
+  const form=await request.formData();const file=form.get("file");const title=String(form.get("title")||"").trim();const description=String(form.get("description")||"").trim();const type=String(form.get("resource_type")||"document");const price=Number(form.get("price_kes")||0);
+  if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>20*1024*1024||title.length<3||title.length>160||description.length>2000||!Number.isInteger(price)||price<0||price>100000)return NextResponse.json({error:"Upload a PDF up to 20 MB and provide a valid title and price."},{status:400});
+  const base=url.endsWith("/")?url.slice(0,-1):url;storagePath=randomUUID()+".pdf";
+  const uploadResponse=await fetch(base+"/storage/v1/object/faith-resources/"+storagePath,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+access,"Content-Type":"application/pdf","x-upsert":"false"},body:file,cache:"no-store"});
+  if(!uploadResponse.ok)return NextResponse.json({error:"The PDF could not be uploaded. Check administrator access and try again."},{status:403});
+  const metadataResponse=await fetch(base+"/rest/v1/faith_resources",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+access,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({title,description,resource_type:type,price_kes:price,storage_path:storagePath,requires_payment:price>0,published:true}),cache:"no-store"});
+  if(!metadataResponse.ok){await fetch(base+"/storage/v1/object/faith-resources/"+storagePath,{method:"DELETE",headers:{apikey:key,Authorization:"Bearer "+access},cache:"no-store"}).catch(()=>undefined);return NextResponse.json({error:"PDF uploaded but its publication record could not be saved. The file upload was rolled back."},{status:403});}
+  return NextResponse.json({resource:(await metadataResponse.json())[0]},{status:201});
+ }catch{return NextResponse.json({error:"Unable to publish this PDF resource."},{status:400})}
+}
