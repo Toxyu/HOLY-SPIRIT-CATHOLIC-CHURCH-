@@ -134,3 +134,14 @@ main[data-theme="pentecost"] .hero-overlay{background:linear-gradient(90deg,rgba
 @media(max-width:900px){.site-header{padding:0 4vw}.site-header nav{gap:13px}.header-actions{gap:8px}.theme-choice{padding:7px}.theme-choice small{display:none}.header-link{padding:10px 11px}}
 @media(max-width:650px){.site-header{height:auto;min-height:72px;flex-wrap:wrap;padding:10px 5vw;gap:9px}.site-header nav{display:none}.header-actions{margin-left:auto}.theme-switcher{gap:1px}.theme-choice{padding:7px 9px}.theme-choice small{display:block}.header-link{display:none}.hero{min-height:740px;padding-top:80px;padding-bottom:90px}.hero-video iframe{opacity:.32}.hero-panel{min-height:320px}.scroll-cue{bottom:17px}}
 @media(prefers-reduced-motion:reduce){.hero-video iframe{display:none}.halo,.dove,.scroll-cue span{animation:none!important}}
+
+
+/* Critical hero video stacking fix: keep the moving image above the hero paint layer. */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#102b22}
+.hero-video{position:absolute;inset:0;z-index:0!important;display:block;overflow:hidden;pointer-events:none;background:#102b22}
+.hero-video iframe{position:absolute;top:50%;left:50%;display:block;width:max(100vw,177.78vh);height:max(100vh,56.25vw);min-width:100%;min-height:100%;transform:translate(-50%,-50%);border:0;opacity:.78;filter:saturate(.9) contrast(1.08);pointer-events:none}
+.hero-overlay{position:absolute;inset:0;z-index:1!important;display:block;background:linear-gradient(90deg,rgba(5,20,15,.82) 0%,rgba(7,26,19,.58) 48%,rgba(7,22,18,.45) 100%),linear-gradient(0deg,rgba(5,18,13,.5),rgba(5,18,13,.12) 55%,rgba(5,18,13,.3));pointer-events:none}
+.hero-copy,.hero-panel,.scroll-cue{position:relative;z-index:2!important}
+.hero-panel{background:linear-gradient(145deg,rgba(245,232,201,.94),rgba(216,196,154,.92));backdrop-filter:blur(8px)}
+@media(max-width:650px){.hero-video iframe{width:max(177.78vh,100vw);height:max(100vh,56.25vw);opacity:.68}.hero-overlay{background:linear-gradient(90deg,rgba(5,20,15,.82),rgba(7,26,19,.58)),linear-gradient(0deg,rgba(5,18,13,.5),rgba(5,18,13,.12))}}
+@media(prefers-reduced-motion:reduce){.hero-video iframe{opacity:.35}}
