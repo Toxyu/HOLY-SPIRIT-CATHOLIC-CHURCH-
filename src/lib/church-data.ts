@@ -35,7 +35,7 @@ function supabaseConfig() {
 async function publicRows<T>(table: string, query: URLSearchParams): Promise<T[]> {
   const { url, key } = supabaseConfig();
   const response = await fetch(`${url}/rest/v1/${table}?${query.toString()}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    headers: { apikey: key },
     cache: "no-store",
   });
   if (!response.ok) throw new Error(`Unable to load ${table} (${response.status}).`);
