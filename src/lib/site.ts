@@ -16,6 +16,6 @@ export const siteConfig = {
     { label: "Calendar", href: "/calendar" },
     { label: "Community", href: "/community" },
     { label: "News", href: "#news" },
-    { label: "Contact", href: "#contact" },
+    { label: "Contact", href: "#contact" },\n    { label: "Member account", href: "/account" },\n    { label: "Administration", href: "/admin" },
   ],
 } as const;
