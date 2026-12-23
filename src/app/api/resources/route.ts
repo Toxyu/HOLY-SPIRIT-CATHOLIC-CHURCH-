@@ -11,7 +11,7 @@ export async function GET() {
     limit: "100",
   });
   try {
-    const response = await fetch(`${url.replace(/\\/$/, "")}/rest/v1/faith_resources?${query}`, {
+    const response = await fetch(`${url.endsWith("/") ? url.slice(0, -1) : url}/rest/v1/faith_resources?${query}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       next: { revalidate: 60 },
     });
