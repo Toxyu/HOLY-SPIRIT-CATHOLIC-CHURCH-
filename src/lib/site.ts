@@ -10,6 +10,7 @@ export const siteConfig = {
     { label: "Our community", href: "#community" },
     { label: "Activities", href: "#activities" },
     { label: "Youth", href: "/youth" },
+    { label: "Church groups", href: "/groups" },
     { label: "Giving", href: "/giving" },
     { label: "Faith resources", href: "/resources" },
     { label: "Calendar", href: "/calendar" },
