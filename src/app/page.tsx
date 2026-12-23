@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { siteConfig } from "@/lib/site";
 
 const pillars = [
@@ -22,6 +22,18 @@ const themes = [
 
 export default function HomePage() {
   const [theme, setTheme] = useState<(typeof themes)[number]["id"]>("parchment");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("holy-spirit-theme");
+      if (themes.some((item) => item.id === saved)) setTheme(saved as (typeof themes)[number]["id"]);
+    } catch {}
+  }, []);
+  function changeTheme(next: (typeof themes)[number]["id"]) {
+    setTheme(next);
+    document.documentElement.dataset.churchTheme = next;
+    document.querySelectorAll<HTMLElement>("main").forEach((node) => { node.dataset.theme = next; });
+    try { localStorage.setItem("holy-spirit-theme", next); } catch {}
+  }
   return (
     <main data-theme={theme}>
       <header className="site-header">
@@ -34,7 +46,7 @@ export default function HomePage() {
         </nav>
         <div className="header-actions">
           <div className="theme-switcher" role="group" aria-label="Choose website theme">
-            {themes.map((item) => <button key={item.id} type="button" className={theme === item.id ? "theme-choice active" : "theme-choice"} onClick={() => setTheme(item.id)} aria-pressed={theme === item.id} title={item.label}><span>{item.mark}</span><small>{item.label}</small></button>)}
+            {themes.map((item) => <button key={item.id} type="button" className={theme === item.id ? "theme-choice active" : "theme-choice"} onClick={() => changeTheme(item.id)} aria-pressed={theme === item.id} title={item.label}><span>{item.mark}</span><small>{item.label}</small></button>)}
           </div>
           <a className="header-link" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
         </div>
