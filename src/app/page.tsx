@@ -3,17 +3,21 @@
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/lib/site";
 
-const pillars = [
-  { number: "01", title: "Faith & worship", text: "A trusted place for approved service information, formation resources and parish life." },
-  { number: "02", title: "Youth & ministries", text: "Bring ministry activities, youth programmes, volunteering and registrations together." },
-  { number: "03", title: "Community care", text: "Connect neighbours with outreach initiatives, practical support and local opportunities." },
+const ministries = [
+  { number: "01", title: "CWA", text: "Catholic Women Association", href: "/groups/cwa" },
+  { number: "02", title: "CMA", text: "Catholic Men Association", href: "/groups/cma" },
+  { number: "03", title: "MYM", text: "Movement of Young Catholics", href: "/groups/mym" },
+  { number: "04", title: "YSC", text: "Young Students and community", href: "/groups/ysc" },
+  { number: "05", title: "Youth", text: "Youth activities, calendar and updates", href: "/youth" },
 ];
-const planned = [
-  ["Church calendar", "Services, feast days, meetings and community events."],
-  ["News & notices", "Leadership-approved updates with clear publication dates."],
-  ["Youth & ministries", "Programmes, activity registration and coordinator workspaces."],
-  ["Stewardship", "A future secure giving and receipt experience, subject to finance approval."],
+const services = [
+  { title: "Church groups", description: "Explore CWA, CMA, MYM, YSC and youth communities.", href: "/groups" },
+  { title: "Church calendar", description: "View the calendar and published church activities.", href: "/calendar" },
+  { title: "Giving", description: "View the church giving categories and contribution details.", href: "/giving" },
+  { title: "Faith resources", description: "Browse available faith and formation resources.", href: "/resources" },
+  { title: "Community", description: "Find community care, service and local notices.", href: "/community" },
 ];
+
 const themes = [
   { id: "parchment", label: "Parchment", mark: "✧" },
   { id: "midnight", label: "Midnight", mark: "☾" },
@@ -48,7 +52,7 @@ export default function HomePage() {
           <div className="theme-switcher" role="group" aria-label="Choose website theme">
             {themes.map((item) => <button key={item.id} type="button" className={theme === item.id ? "theme-choice active" : "theme-choice"} onClick={() => changeTheme(item.id)} aria-pressed={theme === item.id} title={item.label}><span>{item.mark}</span><small>{item.label}</small></button>)}
           </div>
-          <a className="header-link" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
+          <a className="header-link" href="#contact">Contact <span aria-hidden="true">↗</span></a>
         </div>
       </header>
 
@@ -56,7 +60,7 @@ export default function HomePage() {
         <div className="hero-video" aria-hidden="true">
           <iframe
             src="https://www.youtube-nocookie.com/embed/IK5Q32-_1O0?autoplay=1&mute=1&controls=0&loop=1&playlist=IK5Q32-_1O0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1"
-            title="Continuous Holy Spirit dove background video"
+            title="Holy Spirit background video"
             allow="autoplay; encrypted-media; picture-in-picture"
             loading="eager"
             referrerPolicy="strict-origin-when-cross-origin"
@@ -67,43 +71,43 @@ export default function HomePage() {
         <div className="hero-overlay" />
         <div className="hero-copy">
           <p className="eyebrow"><span /> {siteConfig.context}</p>
-          <h1>A community rooted in <em>faith.</em><br />Growing together.</h1>
-          <p className="hero-intro">A digital home for worship, church activities, youth, ministries and service to the community around us.</p>
+          <h1>Come, Holy Spirit.<br /><em>Renew the earth.</em></h1>
+          <p className="hero-intro">Welcome to Holy Spirit Catholic Church, an outstation of St Peter’s, Ruai Parish. Find church groups, activities, faith resources and community information.</p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#activities">Explore our activities <span>→</span></a>
-            <a className="text-link" href="#community">Discover our community</a>
+            <a className="button button-primary" href="/calendar">View church calendar <span>→</span></a>
+            <a className="text-link" href="/groups">Explore church groups</a>
           </div>
           <p className="hero-note">Faith · Fellowship · Service</p>
         </div>
-        <aside className="hero-panel" aria-label="Platform introduction">
-          <div className="panel-top"><span className="live-dot" /> A LIGHT FOR OUR COMMUNITY</div>
+        <aside className="hero-panel" aria-label="Church identity">
+          <div className="panel-top"><span className="live-dot" /> HOLY SPIRIT CATHOLIC CHURCH</div>
           <div className="sacred-art" aria-hidden="true"><span className="halo" /><span className="dove">✧</span><span className="cross-symbol">✝</span></div>
           <p className="panel-quote">“Come, Holy Spirit.”</p>
           <p className="panel-caption">Renew the face of the earth.</p>
-          <div className="panel-rule" /><span className="panel-small">HOLY SPIRIT CATHOLIC CHURCH</span>
+          <div className="panel-rule" /><span className="panel-small">ST PETER’S · RUAI PARISH</span>
         </aside>
         <div className="scroll-cue" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
       </section>
 
       <section className="pillars section-wrap" id="community">
-        <div className="section-heading"><p className="eyebrow">OUR FOUNDATION</p><h2>More than a noticeboard.<br /><em>A connected community.</em></h2></div>
-        <div className="pillar-grid">{pillars.map((pillar) => <article className="pillar-card" key={pillar.number}><span className="card-number">{pillar.number}</span><h3>{pillar.title}</h3><p>{pillar.text}</p></article>)}</div>
+        <div className="section-heading"><p className="eyebrow">CHURCH COMMUNITIES</p><h2>Many communities.<br /><em>One church family.</em></h2></div>
+        <div className="pillar-grid">{ministries.map((group) => <a className="pillar-card" href={group.href} key={group.number}><span className="card-number">{group.number}</span><h3>{group.title}</h3><p>{group.text}</p><span className="feature-arrow" aria-hidden="true">↗</span></a>)}</div>
       </section>
 
       <section className="activities-section" id="activities">
         <div className="section-wrap">
-          <div className="section-heading split-heading"><div><p className="eyebrow">THE DIGITAL PARISH EXPERIENCE</p><h2>Everything important,<br /><em>in one place.</em></h2></div><p className="heading-aside">Designed around the real rhythm of church and community life — with clarity, care and accountability.</p></div>
-          <div className="feature-list">{planned.map(([title, description], index) => <article className="feature-row" key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{description}</p><span className="feature-arrow" aria-hidden="true">↗</span></article>)}</div>
+          <div className="section-heading split-heading"><div><p className="eyebrow">CHURCH INFORMATION & SERVICES</p><h2>Church life,<br /><em>within reach.</em></h2></div><p className="heading-aside">Access the church’s main information areas and published activities.</p></div>
+          <div className="feature-list">{services.map((service, index) => <a className="feature-row" href={service.href} key={service.href}><span>0{index + 1}</span><h3>{service.title}</h3><p>{service.description}</p><span className="feature-arrow" aria-hidden="true">↗</span></a>)}</div>
         </div>
       </section>
 
       <section className="news-section section-wrap" id="news">
-        <div><p className="eyebrow">BUILT WITH PURPOSE</p><h2>One community.<br /><em>Many ways to serve.</em></h2></div>
-        <div className="news-note"><p>This is the first platform foundation. Approved news, live events, member accounts, giving and administration will be introduced in carefully tested phases.</p><a href="#contact" className="text-link">Talk to the project team ↗</a></div>
+        <div><p className="eyebrow">STAY CONNECTED</p><h2>Worship together.<br /><em>Serve together.</em></h2></div>
+        <div className="news-note"><p>Visit the calendar for published activities, or contact the church for service information and community enquiries.</p><a href="/calendar" className="text-link">View church calendar ↗</a></div>
       </section>
       <footer id="contact">
         <div className="footer-main"><div className="brand footer-brand"><span className="brand-mark">✦</span><span><strong>HOLY SPIRIT</strong><small>CATHOLIC CHURCH</small></span></div><p>Faith in action. Community in connection.</p></div>
-        <div className="footer-bottom"><span>{siteConfig.locationLabel}</span><span>Church information is published subject to authorised approval.</span></div>
+        <div className="footer-bottom"><span>{siteConfig.locationLabel}</span><span>St Peter’s, Ruai Parish</span></div>
       </footer>
     </main>
   );
