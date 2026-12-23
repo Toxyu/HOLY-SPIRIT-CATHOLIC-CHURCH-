@@ -203,3 +203,13 @@ main[data-theme="pentecost"] .intro h2,main[data-theme="pentecost"] .resource h3
 main[data-theme="pentecost"] .resource,main[data-theme="pentecost"] .panel,main[data-theme="pentecost"] .calendarPanel{background:#fff2e4;border-color:rgba(130,63,49,.28);color:#4d2927}
 main[data-theme="pentecost"] .panel input,main[data-theme="pentecost"] .panel textarea,main[data-theme="pentecost"] .panel select{background:#fffaf3;color:#4d2927;border-color:#d8b9a7}
 main[data-theme="pentecost"] .footer{background:#35171d;color:#f2dfca}
+
+@media print{
+  @page{size:A4;margin:18mm}
+  body{background:#fff!important}
+  body *{visibility:hidden!important}
+  .receiptPrint,.receiptPrint *{visibility:visible!important}
+  .receiptPrint{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;background:#fff!important;color:#171717!important}
+  .receiptPrint h1,.receiptPrint h2,.receiptPrint p{color:#171717!important}
+  header,footer,button{display:none!important}
+}
