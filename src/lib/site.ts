@@ -9,6 +9,7 @@ export const siteConfig = {
     { label: "Home", href: "/" },
     { label: "Our community", href: "#community" },
     { label: "Activities", href: "#activities" },
+    { label: "Youth", href: "/youth" },
     { label: "News", href: "#news" },
     { label: "Contact", href: "#contact" },
   ],
