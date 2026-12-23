@@ -1,0 +1,99 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import styles from "./youth.module.css";
+
+type Tab = "discover" | "calendar" | "upcoming" | "updates" | "past" | "voices";
+const tabs: { id: Tab; label: string; icon: string }[] = [
+  { id: "discover", label: "Discover", icon: "✦" },
+  { id: "calendar", label: "Calendar", icon: "▦" },
+  { id: "upcoming", label: "Upcoming", icon: "↗" },
+  { id: "updates", label: "Updates", icon: "◉" },
+  { id: "past", label: "Past activities", icon: "↶" },
+  { id: "voices", label: "Community voices", icon: "✎" },
+];
+
+const pathways = [
+  { icon: "♫", name: "Music & worship", text: "Choir, praise, instruments and liturgical service.", tone: "violet" },
+  { icon: "⚽", name: "Sports & wellness", text: "Team spirit, healthy living and friendly competition.", tone: "lime" },
+  { icon: "✧", name: "Faith & formation", text: "Prayer, scripture, reflection and growing together.", tone: "orange" },
+  { icon: "♡", name: "Outreach & service", text: "Community visits, volunteering and acts of kindness.", tone: "blue" },
+  { icon: "✳", name: "Talent & creativity", text: "Art, media, technology, drama and creative expression.", tone: "pink" },
+  { icon: "◎", name: "Leadership & life skills", text: "Mentorship, teamwork, confidence and practical skills.", tone: "yellow" },
+];
+
+const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+export default function YouthPage() {
+  const [tab, setTab] = useState<Tab>("discover");
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [selectedDate, setSelectedDate] = useState<number | null>(null);
+  const month = useMemo(() => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() + monthOffset);
+    return date;
+  }, [monthOffset]);
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const start = (month.getDay() + 6) % 7;
+  const monthLabel = month.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <a className={styles.brand} href="/" aria-label="Holy Spirit Catholic Church home"><span className={styles.brandMark}>✦</span><span><b>HOLY SPIRIT</b><small>CATHOLIC CHURCH · RUAI</small></span></a>
+        <nav><a href="/">Home</a><a href="/#activities">Church activities</a><a className={styles.navActive} href="/youth">Youth</a><a href="/#contact">Contact</a></nav>
+        <a className={styles.headerCta} href="/#contact">Connect with us ↗</a>
+      </header>
+
+      <section className={styles.hero}>
+        <div className={styles.heroGlow} />
+        <div className={styles.heroContent}>
+          <p className={styles.kicker}><span /> THE YOUTH COMMUNITY · HOLY SPIRIT OUTSTATION</p>
+          <h1>Faith with <em>fire.</em><br/>Purpose with <em>people.</em></h1>
+          <p className={styles.heroText}>A place to belong, discover your gifts, build friendships and put faith into action. There is room for your voice, your ideas and your energy.</p>
+          <div className={styles.heroActions}><a className={styles.primaryButton} href="#youth-hub">Explore the youth hub <span>↘</span></a><a className={styles.secondaryLink} href="#pathways">Find your place</a></div>
+          <div className={styles.heroMeta}><span>FAITH</span><i /> <span>FRIENDSHIP</span><i /> <span>SERVICE</span></div>
+        </div>
+        <div className={styles.heroArt} aria-label="Youth community visual artwork">
+          <div className={styles.orbit orbitOne} /><div className={styles.orbit orbitTwo} />
+          <div className={styles.artDisc}><span className={styles.artCross}>✝</span><span className={styles.artSpark}>✦</span><span className={styles.artWords}>GROW<br/>TOGETHER</span></div>
+          <span className={styles.floatTag tagOne}>BE BOLD ✳</span><span className={styles.floatTag tagTwo}>LIVE YOUR FAITH</span><span className={styles.floatTag tagThree}>YOU BELONG.</span>
+        </div>
+        <div className={styles.heroBottom}><span>YOUTH · COMMUNITY · MISSION</span><span>SCROLL TO EXPLORE ↓</span></div>
+      </section>
+
+      <section className={styles.hub} id="youth-hub">
+        <div className={styles.sectionIntro}><div><p className={styles.eyebrow}>YOUR SPACE. YOUR COMMUNITY.</p><h2>The youth <em>hub.</em></h2></div><p>Find what is happening, look back on shared moments and stay connected with the youth community.</p></div>
+        <div className={styles.tabs} role="tablist" aria-label="Youth hub sections">
+          {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={tab === item.id ? styles.activeTab : ""} onClick={() => setTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
+        </div>
+
+        {tab === "discover" && <div className={styles.discoverPanel} role="tabpanel">
+          <div className={styles.welcomeCard}><span className={styles.cardEyebrow}>A NOTE TO EVERY YOUNG PERSON</span><h3>You don't have to have it all figured out to <em>get involved.</em></h3><p>Come as you are. Bring a friend. Start with one activity, one conversation or one small act of service.</p><a href="#pathways">Explore ways to participate ↗</a></div>
+          <div className={styles.quickStats}><div><b>01</b><span>One community</span></div><div><b>∞</b><span>Ways to contribute</span></div><div><b>YOU</b><span>Make it meaningful</span></div></div>
+        </div>}
+
+        {tab === "calendar" && <div className={styles.calendarPanel} role="tabpanel">
+          <div className={styles.calendarTop}><div><p className={styles.cardEyebrow}>PLAN YOUR MONTH</p><h3>{monthLabel}</h3></div><div className={styles.monthControls}><button type="button" onClick={() => {setMonthOffset(v => v - 1);setSelectedDate(null);}} aria-label="Previous month">←</button><button type="button" onClick={() => {setMonthOffset(0);setSelectedDate(null);}}>Today</button><button type="button" onClick={() => {setMonthOffset(v => v + 1);setSelectedDate(null);}} aria-label="Next month">→</button></div></div>
+          <div className={styles.calendarGrid}>{weekdays.map(day => <b key={day}>{day}</b>)}{Array.from({length:start},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:days},(_,i)=><button key={i+1} type="button" className={selectedDate===i+1?styles.selectedDay:""} onClick={()=>setSelectedDate(i+1)}>{i+1}</button>)}</div>
+          <div className={styles.calendarHint}><span>●</span>{selectedDate ? `Selected ${month.toLocaleDateString("en-KE",{month:"long"})} ${selectedDate}. No confirmed youth event is published for this date yet.` : "Select a date to view its published youth activities."}</div>
+          <p className={styles.notice}>Only coordinator-approved activities will appear here. This calendar is ready for the live events service to be connected.</p>
+        </div>}
+
+        {tab === "upcoming" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↗</span><p className={styles.cardEyebrow}>UP NEXT</p><h3>Good things are being planned.</h3><p>No confirmed youth activities have been published yet. Once a coordinator approves an event, you will find its date, venue, registration details and any updates here.</p><a href="#pathways">Explore youth pathways ↓</a></div>}
+
+        {tab === "updates" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>◉</span><p className={styles.cardEyebrow}>YOUTH BULLETIN</p><h3>Your next update belongs here.</h3><p>Approved youth announcements, meeting notes, opportunities and important changes will be collected in this feed.</p><span className={styles.statusPill}>Awaiting first approved update</span></div>}
+
+        {tab === "past" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↶</span><p className={styles.cardEyebrow}>MEMORIES & MILESTONES</p><h3>Every great story starts somewhere.</h3><p>Past activities, approved photo galleries and community highlights will appear here after organisers publish them and confirm media permissions.</p><span className={styles.statusPill}>No past activities published yet</span></div>}
+
+        {tab === "voices" && <div className={styles.voicesPanel} role="tabpanel"><div className={styles.voiceHeading}><div><p className={styles.cardEyebrow}>LISTEN · SHARE · ENCOURAGE</p><h3>Community <em>voices.</em></h3></div><span className={styles.moderated}>✦ MODERATED SPACE</span></div><div className={styles.voiceEmpty}><span>“</span><h4>Your voice can encourage someone.</h4><p>Reflections, feedback and activity comments will be welcome here. To protect members—especially young people—comments will require a verified account and moderator approval before appearing publicly.</p><span className={styles.statusPill}>Commenting opens after secure member access is enabled</span></div></div>}
+      </section>
+
+      <section className={styles.pathways} id="pathways"><div className={styles.pathwayHeader}><p className={styles.eyebrow}>BRING WHAT YOU LOVE</p><h2>Find your <em>people.</em></h2><p>Different gifts. Shared purpose. Explore the areas where young people can learn, serve and grow.</p></div><div className={styles.pathwayGrid}>{pathways.map((item,index)=><article className={styles.pathwayCard} key={item.name}><span className={styles.pathwayNumber}>0{index+1}</span><span className={styles.pathwayIcon} data-tone={item.tone}>{item.icon}</span><h3>{item.name}</h3><p>{item.text}</p><span className={styles.cardArrow}>↗</span></article>)}</div></section>
+
+      <section className={styles.safeguarding}><div className={styles.safeIcon}>♡</div><div><p className={styles.eyebrow}>A COMMUNITY THAT CARES</p><h2>Belonging should always feel <em>safe.</em></h2><p>Youth activities and media must follow church-approved safeguarding practices. Private youth information stays restricted; guardian consent and approved adult coordination are required wherever applicable.</p></div><a href="/#contact">Ask the church team ↗</a></section>
+      <footer className={styles.footer}><a className={styles.brand} href="/"><span className={styles.brandMark}>✦</span><span><b>HOLY SPIRIT</b><small>CATHOLIC CHURCH · RUAI</small></span></a><p>Faith with fire. Purpose with people.</p><span>Holy Spirit Catholic Church · Outstation community</span></footer>
+    </main>
+  );
+}
