@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { siteConfig } from "@/lib/site";
 import { PwaStatus } from "@/components/pwa-status";
+import { ThemeExperience } from "@/components/theme-experience";
 
 export const metadata: Metadata = {
   title: {
@@ -20,7 +21,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><PwaStatus />{children}</body>
+      <body><PwaStatus /><ThemeExperience>{children}</ThemeExperience></body>
     </html>
   );
 }
