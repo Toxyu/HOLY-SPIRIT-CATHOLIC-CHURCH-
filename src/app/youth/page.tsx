@@ -56,9 +56,9 @@ export default function YouthPage() {
           <div className={styles.heroMeta}><span>FAITH</span><i /> <span>FRIENDSHIP</span><i /> <span>SERVICE</span></div>
         </div>
         <div className={styles.heroArt} aria-label="Youth community visual artwork">
-          <div className={styles.orbit orbitOne} /><div className={styles.orbit orbitTwo} />
+          <div className={`${styles.orbit} ${styles.orbitOne}`} /><div className={`${styles.orbit} ${styles.orbitTwo}`} />
           <div className={styles.artDisc}><span className={styles.artCross}>✝</span><span className={styles.artSpark}>✦</span><span className={styles.artWords}>GROW<br/>TOGETHER</span></div>
-          <span className={styles.floatTag tagOne}>BE BOLD ✳</span><span className={styles.floatTag tagTwo}>LIVE YOUR FAITH</span><span className={styles.floatTag tagThree}>YOU BELONG.</span>
+          <span className={`${styles.floatTag} ${styles.tagOne}`}>BE BOLD ✳</span><span className={`${styles.floatTag} ${styles.tagTwo}`}>LIVE YOUR FAITH</span><span className={`${styles.floatTag} ${styles.tagThree}`}>YOU BELONG.</span>
         </div>
         <div className={styles.heroBottom}><span>YOUTH · COMMUNITY · MISSION</span><span>SCROLL TO EXPLORE ↓</span></div>
       </section>
