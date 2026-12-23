@@ -12,7 +12,7 @@ export async function GET() {
   });
   try {
     const response = await fetch(`${url.endsWith("/") ? url.slice(0, -1) : url}/rest/v1/faith_resources?${query}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      headers: { apikey: key },
       next: { revalidate: 60 },
     });
     if (!response.ok) return NextResponse.json({ error: "Unable to load published faith resources." }, { status: 502 });
