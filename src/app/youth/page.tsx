@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import styles from "./youth.module.css";
 
 type Tab = "discover" | "calendar" | "upcoming" | "updates" | "past" | "voices";
+type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;venue:string;group_slug:string|null};
 const tabs: { id: Tab; label: string; icon: string }[] = [
   { id: "discover", label: "Discover", icon: "✦" },
   { id: "calendar", label: "Calendar", icon: "▦" },
@@ -28,6 +29,9 @@ export default function YouthPage() {
   const [tab, setTab] = useState<Tab>("discover");
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
+  const [events,setEvents]=useState<YouthEvent[]>([]);
+  const [eventsLoading,setEventsLoading]=useState(false);
+  const [eventsError,setEventsError]=useState("");
   const month = useMemo(() => {
     const date = new Date();
     date.setDate(1);
@@ -37,6 +41,18 @@ export default function YouthPage() {
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const start = (month.getDay() + 6) % 7;
   const monthLabel = month.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
+  const from = new Date(month.getFullYear(),month.getMonth(),1).toISOString();
+  const to = new Date(month.getFullYear(),month.getMonth()+1,1).toISOString();
+  useEffect(()=>{let active=true;setEventsLoading(true);setEventsError("");
+    fetch(`/api/events?group=youth&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+      .then(async response=>{if(!response.ok)throw new Error("Failed");return response.json()})
+      .then(rows=>{if(active)setEvents(Array.isArray(rows)?rows:[])})
+      .catch(()=>{if(active)setEventsError("Published youth activities are temporarily unavailable.")})
+      .finally(()=>{if(active)setEventsLoading(false)});
+    return()=>{active=false};
+  },[from,to]);
+  const selectedEvents=events.filter(event=>selectedDate===null||new Date(event.starts_at).getDate()===selectedDate);
+
 
   return (
     <main className={styles.page}>
@@ -77,11 +93,13 @@ export default function YouthPage() {
         {tab === "calendar" && <div className={styles.calendarPanel} role="tabpanel">
           <div className={styles.calendarTop}><div><p className={styles.cardEyebrow}>PLAN YOUR MONTH</p><h3>{monthLabel}</h3></div><div className={styles.monthControls}><button type="button" onClick={() => {setMonthOffset(v => v - 1);setSelectedDate(null);}} aria-label="Previous month">←</button><button type="button" onClick={() => {setMonthOffset(0);setSelectedDate(null);}}>Today</button><button type="button" onClick={() => {setMonthOffset(v => v + 1);setSelectedDate(null);}} aria-label="Next month">→</button></div></div>
           <div className={styles.calendarGrid}>{weekdays.map(day => <b key={day}>{day}</b>)}{Array.from({length:start},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:days},(_,i)=><button key={i+1} type="button" className={selectedDate===i+1?styles.selectedDay:""} onClick={()=>setSelectedDate(i+1)}>{i+1}</button>)}</div>
-          <div className={styles.calendarHint}><span>●</span>{selectedDate ? `Selected ${month.toLocaleDateString("en-KE",{month:"long"})} ${selectedDate}. No confirmed youth event is published for this date yet.` : "Select a date to view its published youth activities."}</div>
-          <p className={styles.notice}>Only coordinator-approved activities will appear here. This calendar is ready for the live events service to be connected.</p>
+          <div className={styles.calendarHint}><span>●</span>{eventsLoading?"Loading published youth activities…":selectedDate ? `Showing youth activities on ${month.toLocaleDateString("en-KE",{month:"long"})} ${selectedDate}.` : "Select a date to filter published youth activities."}</div>
+          {eventsError&&<p className={styles.notice} role="alert">{eventsError}</p>}
+          <div className={styles.youthEventList}>{selectedEvents.map(event=><article key={event.id} className={styles.emptyPanel}><p className={styles.cardEyebrow}>{event.category}</p><h3>{event.title}</h3><p>{event.description}</p><p><strong>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})}</strong> · {event.venue}</p></article>)}</div>
+          {!eventsLoading&&!eventsError&&selectedEvents.length===0&&<p className={styles.notice}>No published youth activities for this view.</p>}
         </div>}
 
-        {tab === "upcoming" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↗</span><p className={styles.cardEyebrow}>UP NEXT</p><h3>Good things are being planned.</h3><p>No confirmed youth activities have been published yet. Once a coordinator approves an event, you will find its date, venue, registration details and any updates here.</p><a href="#pathways">Explore youth pathways ↓</a></div>}
+        {tab === "upcoming" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↗</span><p className={styles.cardEyebrow}>UP NEXT</p><h3>Upcoming youth activities</h3>{eventsLoading?<p>Loading published activities…</p>:eventsError?<p role="alert">{eventsError}</p>:events.length===0?<p>No youth activities have been published yet. Approved events will appear here with their date, venue and details.</p>:events.map(event=><article key={event.id}><h4>{event.title}</h4><p>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})} · {event.venue}</p><p>{event.description}</p></article>)}<a href="#pathways">Explore youth pathways ↓</a></div>}
 
         {tab === "updates" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>◉</span><p className={styles.cardEyebrow}>YOUTH BULLETIN</p><h3>Your next update belongs here.</h3><p>Approved youth announcements, meeting notes, opportunities and important changes will be collected in this feed.</p><span className={styles.statusPill}>Awaiting first approved update</span></div>}
 
