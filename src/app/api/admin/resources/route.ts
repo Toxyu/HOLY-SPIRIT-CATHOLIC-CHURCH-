@@ -7,7 +7,7 @@ export async function POST(request:NextRequest){
  let storagePath="";
  try{
   const form=await request.formData();const file=form.get("file");const title=String(form.get("title")||"").trim();const description=String(form.get("description")||"").trim();const type=String(form.get("resource_type")||"document");const price=Number(form.get("price_kes")||0);
-  if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>20*1024*1024||title.length<3||title.length>160||description.length>2000||!Number.isInteger(price)||price<0||price>100000)return NextResponse.json({error:"Upload a PDF up to 20 MB and provide a valid title and price."},{status:400});
+  if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>4*1024*1024||title.length<3||title.length>160||description.length>2000||!Number.isInteger(price)||price<0||price>100000)return NextResponse.json({error:"Upload a PDF up to 4 MB and provide a valid title and price."},{status:400});
   const base=url.endsWith("/")?url.slice(0,-1):url;storagePath=randomUUID()+".pdf";
   const uploadResponse=await fetch(base+"/storage/v1/object/faith-resources/"+storagePath,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+access,"Content-Type":"application/pdf","x-upsert":"false"},body:file,cache:"no-store"});
   if(!uploadResponse.ok)return NextResponse.json({error:"The PDF could not be uploaded. Check administrator access and try again."},{status:403});
