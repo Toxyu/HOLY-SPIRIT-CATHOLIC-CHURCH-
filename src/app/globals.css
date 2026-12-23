@@ -145,3 +145,6 @@ main[data-theme="pentecost"] .hero-overlay{background:linear-gradient(90deg,rgba
 .hero-panel{background:linear-gradient(145deg,rgba(245,232,201,.94),rgba(216,196,154,.92));backdrop-filter:blur(8px)}
 @media(max-width:650px){.hero-video iframe{width:max(177.78vh,100vw);height:max(100vh,56.25vw);opacity:.68}.hero-overlay{background:linear-gradient(90deg,rgba(5,20,15,.82),rgba(7,26,19,.58)),linear-gradient(0deg,rgba(5,18,13,.5),rgba(5,18,13,.12))}}
 @media(prefers-reduced-motion:reduce){.hero-video iframe{opacity:.35}}
+
+
+.pwa-status{position:fixed;right:14px;bottom:14px;z-index:1000;display:flex;align-items:center;gap:9px;padding:9px 12px;background:rgba(16,43,34,.94);border:1px solid rgba(198,161,91,.65);border-radius:999px;color:#f5e8c8;font:10px 'DM Sans',sans-serif;box-shadow:0 8px 25px rgba(0,0,0,.2);backdrop-filter:blur(10px)}.pwa-status button{border:0;background:#d7b66e;color:#172c20;padding:7px 10px;border-radius:20px;font:600 10px 'DM Sans',sans-serif;cursor:pointer}.pwa-dot{width:7px;height:7px;border-radius:50%;background:#83b58b}.pwa-dot.offline{background:#e4a65b}@media(max-width:520px){.pwa-status{right:8px;bottom:8px;font-size:9px;padding:8px 10px}}
