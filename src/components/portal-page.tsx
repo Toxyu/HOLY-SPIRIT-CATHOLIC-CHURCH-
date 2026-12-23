@@ -5,7 +5,8 @@ import styles from "@/app/portal.module.css";
 
 type Kind = "giving" | "resources" | "calendar" | "community";
 type EventRow = { id:string; group_slug:string|null; title:string; description:string; category:string; starts_at:string; ends_at:string|null; venue:string };
-type ResourceRow = { id:string; title:string; description:string; resource_type:string; price_kes:number; requires_payment:boolean };\ntype NoticeRow = {id:string;title:string;body:string;published_at:string|null};
+type ResourceRow = { id:string; title:string; description:string; resource_type:string; price_kes:number; requires_payment:boolean };
+type NoticeRow = {id:string;title:string;body:string;published_at:string|null};
 const links=[{label:"Home",href:"/"},{label:"Groups",href:"/groups"},{label:"Youth",href:"/youth"},{label:"Giving",href:"/giving"},{label:"Resources",href:"/resources"},{label:"Calendar",href:"/calendar"},{label:"Community",href:"/community"}];
 const weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const categories=["All","Holy Mass","Prayer","Formation","CWA","CMA","MYM","YSC","Youth","Community"];
@@ -27,7 +28,8 @@ export function PortalPage({kind}:{kind:Kind}) {
   fetch(url,{headers:{Accept:"application/json"}}).then(async response=>{if(!response.ok)throw new Error("Request failed");return response.json()}).then(data=>{if(!active)return;if(kind==="calendar")setEvents(Array.isArray(data)?data:[]);else setResources(Array.isArray(data)?data:[])}).catch(()=>{if(active)setError(kind==="calendar"?"Published church activities are temporarily unavailable.":"Published faith resources are temporarily unavailable.")}).finally(()=>{if(active)setLoading(false)});
   return()=>{active=false};
  },[kind,from,to]);
- useEffect(()=>{if(kind!=="community")return;let active=true;fetch("/api/notices",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("failed");return r.json()}).then(rows=>{if(active)setNotices(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setError("Published church notices are temporarily unavailable.")});return()=>{active=false}},[kind]);\n const visibleEvents=events.filter(event=>(category==="All"||event.category===category||event.group_slug?.toUpperCase()===category)&&(chosen===null||new Date(event.starts_at).getDate()===chosen));
+ useEffect(()=>{if(kind!=="community")return;let active=true;fetch("/api/notices",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("failed");return r.json()}).then(rows=>{if(active)setNotices(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setError("Published church notices are temporarily unavailable.")});return()=>{active=false}},[kind]);
+ const visibleEvents=events.filter(event=>(category==="All"||event.category===category||event.group_slug?.toUpperCase()===category)&&(chosen===null||new Date(event.starts_at).getDate()===chosen));
  const validPhone=/^(?:0[17]\d{8}|254[17]\d{8})$/.test(phone.replace(/[\s+]/g,""));
  return <main className={styles.page}><header className={styles.header}><a className={styles.brand} href="/"><span>✦</span><b>HOLY SPIRIT<small>CATHOLIC CHURCH · RUAI</small></b></a><nav>{links.map(l=><a key={l.href} href={l.href}>{l.label}</a>)}</nav><a className={styles.back} href="/">← Home</a></header>
  <section className={styles.hero}><div className={styles.glow}/><p className={styles.eyebrow}>RUAI PARISH · ST. PETER'S · HOLY SPIRIT OUTSTATION</p><h1>{titles[kind]}</h1><p>{subtitles[kind]}</p><div className={styles.heroLinks}><a href="/calendar">View activities ↗</a><a href="/groups">Our church groups ↗</a></div><span className={styles.seal}>✝</span></section>
