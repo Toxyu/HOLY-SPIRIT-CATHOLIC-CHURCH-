@@ -184,3 +184,22 @@ html[data-church-theme="pentecost"] footer{background:#35171b}
 @keyframes welcomeFade{from{opacity:0}to{opacity:1}}@keyframes welcomeRise{from{opacity:0;transform:translateY(25px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}@keyframes welcomeHalo{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.65}50%{transform:translate(-50%,-50%) scale(1.04);opacity:1}}@keyframes welcomeTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media(max-width:520px){.welcome-stage{padding:22px 14px}.welcome-theme{grid-template-columns:48px 1fr 20px;padding:9px}.theme-swatch{width:48px;height:48px}.theme-copy small{font-size:10px}.welcome-content h1{font-size:37px}.welcome-content h1 em{font-size:33px}}
 @media(prefers-reduced-motion:reduce){.welcome-stage,.welcome-content,.welcome-halo,.welcome-star{animation:none!important}}
+
+/* Theme continuity across the homepage, portal, group and youth routes. */
+main[data-theme="midnight"].page{background:#0d1724;color:#e8e2d2}
+main[data-theme="midnight"] .header,main[data-theme="midnight"] .site-header{background:#07111d;color:#eee4cc}
+main[data-theme="midnight"] .hero{background:linear-gradient(125deg,#0b1a2b,#132a40 65%,#091522);color:#f1e9d8}
+main[data-theme="midnight"] .content{color:#e8e2d2}
+main[data-theme="midnight"] .intro h2,main[data-theme="midnight"] .resource h3,main[data-theme="midnight"] .calHead h3{color:#e7d8b6}
+main[data-theme="midnight"] .resource,main[data-theme="midnight"] .panel,main[data-theme="midnight"] .calendarPanel{background:#172638;border-color:rgba(206,180,124,.28);color:#e8e2d2}
+main[data-theme="midnight"] .resource p,main[data-theme="midnight"] .panel p,main[data-theme="midnight"] .notice{color:#c7c5bb}
+main[data-theme="midnight"] .panel input,main[data-theme="midnight"] .panel textarea,main[data-theme="midnight"] .panel select{background:#0d1b2a;color:#f2eadb;border-color:#405064}
+main[data-theme="midnight"] .calGrid>button{background:#0e1d2c;color:#e9dfca;border-color:#31445a}
+main[data-theme="midnight"] .footer{background:#060e17;color:#e4d8bc}
+main[data-theme="pentecost"].page{background:#f1e0d2;color:#4d2927}
+main[data-theme="pentecost"] .header,main[data-theme="pentecost"] .site-header{background:#421c22;color:#f8e8d6}
+main[data-theme="pentecost"] .hero{background:linear-gradient(125deg,#642a27,#3f1a24 70%,#29131d);color:#fff0df}
+main[data-theme="pentecost"] .intro h2,main[data-theme="pentecost"] .resource h3,main[data-theme="pentecost"] .calHead h3{color:#6c302b}
+main[data-theme="pentecost"] .resource,main[data-theme="pentecost"] .panel,main[data-theme="pentecost"] .calendarPanel{background:#fff2e4;border-color:rgba(130,63,49,.28);color:#4d2927}
+main[data-theme="pentecost"] .panel input,main[data-theme="pentecost"] .panel textarea,main[data-theme="pentecost"] .panel select{background:#fffaf3;color:#4d2927;border-color:#d8b9a7}
+main[data-theme="pentecost"] .footer{background:#35171d;color:#f2dfca}
