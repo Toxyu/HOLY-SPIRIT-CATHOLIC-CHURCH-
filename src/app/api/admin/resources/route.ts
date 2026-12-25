@@ -17,7 +17,9 @@ export async function POST(request:NextRequest){
   const type=String(form.get("resource_type")||"document").trim();
   const price=Number(form.get("price_kes")||0);
   const expiresRaw=String(form.get("expires_at")||"");
+  const publishRaw=String(form.get("publish_at")||"");
   const expires=expiresRaw?new Date(expiresRaw):null;
+  const publishAt=publishRaw?new Date(publishRaw):null;
   const fixedPrice=["mass readings","pamphlets","mass songs"].includes(type.toLowerCase());
   if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>4*1024*1024||title.length<3||title.length>160||description.length>2000||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==20)||(publishAt&&(!Number.isFinite(publishAt.getTime())||publishAt.getTime()<=Date.now()))||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=(publishAt?.getTime()??Date.now())))){
    return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs must be priced at KES 20.":"Upload a valid PDF up to 4 MB and provide a valid title, price and optional future expiry."},{status:400});
