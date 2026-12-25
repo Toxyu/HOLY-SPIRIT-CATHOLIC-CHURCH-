@@ -32,7 +32,8 @@ export default function YouthPage() {
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
   const [events,setEvents]=useState<YouthEvent[]>([]);
   const [eventsLoading,setEventsLoading]=useState(false);
-  const [eventsError,setEventsError]=useState("");\n  const [updates,setUpdates]=useState<YouthNotice[]>([]);
+  const [eventsError,setEventsError]=useState("");
+  const [updates,setUpdates]=useState<YouthNotice[]>([]);
   const month = useMemo(() => {
     const date = new Date();
     date.setDate(1);
@@ -50,7 +51,8 @@ export default function YouthPage() {
       .finally(()=>{if(active)setEventsLoading(false)});
     return()=>{active=false};
   },[]);
-  useEffect(()=>{let active=true;fetch("/api/notices?group=youth",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Failed");return r.json()}).then(rows=>{if(active)setUpdates(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setEventsError("Youth updates are temporarily unavailable.")});return()=>{active=false}},[]);\n  const selectedEvents=events.filter(event=>{const d=new Date(event.starts_at);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth()&&(selectedDate===null||d.getDate()===selectedDate)});
+  useEffect(()=>{let active=true;fetch("/api/notices?group=youth",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Failed");return r.json()}).then(rows=>{if(active)setUpdates(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setEventsError("Youth updates are temporarily unavailable.")});return()=>{active=false}},[]);
+  const selectedEvents=events.filter(event=>{const d=new Date(event.starts_at);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth()&&(selectedDate===null||d.getDate()===selectedDate)});
   const upcomingEvents=events.filter(event=>event.lifecycle_status==="upcoming"||event.lifecycle_status==="current");
   const pastEvents=events.filter(event=>event.lifecycle_status==="past").sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
 
