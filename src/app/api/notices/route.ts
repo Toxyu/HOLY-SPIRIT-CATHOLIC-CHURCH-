@@ -1,10 +1,13 @@
 import {NextResponse} from "next/server";
+import {getTemporalStatus} from "@/lib/temporal";
 export async function GET(){
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!url||!key)return NextResponse.json({error:"Church notices service is not configured."},{status:503});
- const query=new URLSearchParams({select:"id,title,body,published_at",published:"eq.true",order:"published_at.desc.nullslast",limit:"30"});
- try{const response=await fetch((url.endsWith("/")?url.slice(0,-1):url)+"/rest/v1/church_notices?"+query,{headers:{apikey:key},next:{revalidate:60}});
- if(!response.ok)return NextResponse.json({error:"Unable to load published notices."},{status:502});
- return NextResponse.json(await response.json(),{headers:{"Cache-Control":"public, s-maxage=60, stale-while-revalidate=120"}});
- }catch{return NextResponse.json({error:"Church notices are temporarily unavailable."},{status:503})}
+ const query=new URLSearchParams({select:"id,title,body,published,published_at,created_at,updated_at,expires_at,archived_at",published:"eq.true",archived_at:"is.null",order:"published_at.desc.nullslast",limit:"100"});
+ try{
+  const response=await fetch(`${url.replace(/\/$/,"")}/rest/v1/church_notices?${query}`,{headers:{apikey:key},cache:"no-store"});
+  if(!response.ok)return NextResponse.json({error:"Unable to load published notices."},{status:502});
+  const now=Date.now(),rows=(await response.json()).map((row:Record<string,unknown>)=>({...row,lifecycle_status:getTemporalStatus({...row,content_type:"notice"},now)})).filter((row:{lifecycle_status:string})=>row.lifecycle_status==="current");
+  return NextResponse.json(rows,{headers:{"Cache-Control":"private, no-store, max-age=0"}});
+ }catch{return NextResponse.json({error:"Church notices are temporarily unavailable."},{status:503});}
 }
