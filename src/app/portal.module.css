@@ -27,3 +27,29 @@
 :global(html[data-church-theme="pentecost"]) .proposal-motto{color:#6a3a30}
 @media(prefers-reduced-motion:no-preference){.resource{animation:portalRise .55s both}.resource:nth-child(2){animation-delay:.05s}.resource:nth-child(3){animation-delay:.1s}.panel,.side,.calendarPanel{animation:portalRise .5s both}}
 @keyframes portalRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Mobile-first navigation: every section remains reachable on narrow screens. */
+.header{min-width:0}
+.header nav{min-width:0;flex:1 1 auto;align-items:center;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;scrollbar-color:rgba(222,190,117,.55) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.header nav a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:38px;padding:0 2px}
+.header nav a[aria-current="page"]{color:#e8c878;border-bottom:2px solid #c8a45e}
+.header nav a:focus-visible,.categoryGrid button:focus-visible,.choiceGrid button:focus-visible{outline:2px solid #d4ae61;outline-offset:3px}
+.categoryGrid button{min-height:54px;line-height:1.35;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.categoryGrid button[aria-pressed="true"]{background:#18382a;color:#f2d38a;border-color:#18382a}
+.primary:focus-visible,.select:focus-visible,.primaryLink:focus-visible{outline:2px solid #c6a15b;outline-offset:3px}
+.panel .primary:disabled,.purchaseForm button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:760px){
+ .header{display:flex;flex-wrap:wrap;gap:8px 14px;padding:12px 5vw}
+ .brand{flex:1 1 auto;min-width:0}
+ .back{flex:0 0 auto}
+ .header nav{order:3;flex:0 0 100%;width:100%;padding:8px 0 10px;gap:20px}
+ .header nav a{font-size:12px;min-height:42px}
+ .categoryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .categoryGrid button{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:360px){.categoryGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.categoryGrid button{transition:none}}
+:global(html[data-church-theme="midnight"]) .header nav a[aria-current="page"]{color:#f0d18a;border-color:#d9b96f}
+:global(html[data-church-theme="midnight"]) .categoryGrid button{background:#26394b;color:#e9dfca;border-color:#526274}
+:global(html[data-church-theme="midnight"]) .categoryGrid button[aria-pressed="true"]{background:#d0ad68;color:#172536;border-color:#d0ad68}
+:global(html[data-church-theme="pentecost"]) .categoryGrid button[aria-pressed="true"]{background:#672f28;color:#ffe0a5;border-color:#672f28}
