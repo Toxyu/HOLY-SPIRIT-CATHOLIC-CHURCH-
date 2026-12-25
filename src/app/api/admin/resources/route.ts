@@ -19,7 +19,7 @@ export async function POST(request:NextRequest){
   const expiresRaw=String(form.get("expires_at")||"");
   const expires=expiresRaw?new Date(expiresRaw):null;
   const fixedPrice=["mass readings","pamphlets","mass songs"].includes(type.toLowerCase());
-  if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>4*1024*1024||title.length<3||title.length>160||description.length>2000||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==20)||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=Date.now()))){
+  if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>4*1024*1024||title.length<3||title.length>160||description.length>2000||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==20)||(publishAt&&(!Number.isFinite(publishAt.getTime())||publishAt.getTime()<=Date.now()))||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=(publishAt?.getTime()??Date.now())))){
    return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs must be priced at KES 20.":"Upload a valid PDF up to 4 MB and provide a valid title, price and optional future expiry."},{status:400});
   }
   const signature=new TextDecoder().decode(await file.slice(0,5).arrayBuffer());
@@ -30,7 +30,7 @@ export async function POST(request:NextRequest){
   storagePath=randomUUID()+".pdf";
   const uploadResponse=await fetch(base+"/storage/v1/object/faith-resources/"+storagePath,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+access,"Content-Type":"application/pdf","x-upsert":"false"},body:file,cache:"no-store"});
   if(!uploadResponse.ok)return NextResponse.json({error:"The PDF could not be uploaded. Check administrator access and try again."},{status:403});
-  const metadataResponse=await fetch(base+"/rest/v1/faith_resources",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+access,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({title,description,resource_type:type,price_kes:price,storage_path:storagePath,requires_payment:price>0,published:true,created_by:user.id,expires_at:expires?.toISOString()??null}),cache:"no-store"});
+  const metadataResponse=await fetch(base+"/rest/v1/faith_resources",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+access,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({title,description,resource_type:type,price_kes:price,storage_path:storagePath,requires_payment:price>0,published:true,published_at:publishAt?.toISOString()??new Date().toISOString(),created_by:user.id,expires_at:expires?.toISOString()??null}),cache:"no-store"});
   if(!metadataResponse.ok){
    await fetch(base+"/storage/v1/object/faith-resources/"+storagePath,{method:"DELETE",headers:{apikey:key,Authorization:"Bearer "+access},cache:"no-store"}).catch(()=>undefined);
    return NextResponse.json({error:"PDF uploaded but its publication record could not be saved. The file upload was rolled back."},{status:403});
