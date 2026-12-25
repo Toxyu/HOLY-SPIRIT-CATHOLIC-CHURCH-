@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import styles from "./youth.module.css";
 
 type Tab = "discover" | "calendar" | "upcoming" | "updates" | "past" | "voices";
-type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;venue:string;group_slug:string|null};
+type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;ends_at:string|null;created_at:string;published_at:string|null;venue:string;group_slug:string|null;lifecycle_status:"upcoming"|"current"|"past"};
 const tabs: { id: Tab; label: string; icon: string }[] = [
   { id: "discover", label: "Discover", icon: "✦" },
   { id: "calendar", label: "Calendar", icon: "▦" },
@@ -41,17 +41,17 @@ export default function YouthPage() {
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const start = (month.getDay() + 6) % 7;
   const monthLabel = month.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
-  const from = new Date(month.getFullYear(),month.getMonth(),1).toISOString();
-  const to = new Date(month.getFullYear(),month.getMonth()+1,1).toISOString();
   useEffect(()=>{let active=true;setEventsLoading(true);setEventsError("");
-    fetch(`/api/events?group=youth&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+    fetch("/api/events?group=youth&status=all",{cache:"no-store"})
       .then(async response=>{if(!response.ok)throw new Error("Failed");return response.json()})
       .then(rows=>{if(active)setEvents(Array.isArray(rows)?rows:[])})
       .catch(()=>{if(active)setEventsError("Published youth activities are temporarily unavailable.")})
       .finally(()=>{if(active)setEventsLoading(false)});
     return()=>{active=false};
-  },[from,to]);
-  const selectedEvents=events.filter(event=>selectedDate===null||new Date(event.starts_at).getDate()===selectedDate);
+  },[]);
+  const selectedEvents=events.filter(event=>{const d=new Date(event.starts_at);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth()&&(selectedDate===null||d.getDate()===selectedDate)});
+  const upcomingEvents=events.filter(event=>event.lifecycle_status==="upcoming"||event.lifecycle_status==="current");
+  const pastEvents=events.filter(event=>event.lifecycle_status==="past").sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
 
 
   return (
@@ -99,11 +99,11 @@ export default function YouthPage() {
           {!eventsLoading&&!eventsError&&selectedEvents.length===0&&<p className={styles.notice}>No published youth activities for this view.</p>}
         </div>}
 
-        {tab === "upcoming" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↗</span><p className={styles.cardEyebrow}>UP NEXT</p><h3>Upcoming youth activities</h3>{eventsLoading?<p>Loading published activities…</p>:eventsError?<p role="alert">{eventsError}</p>:events.length===0?<p>No youth activities have been published yet. Approved events will appear here with their date, venue and details.</p>:events.map(event=><article key={event.id}><h4>{event.title}</h4><p>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})} · {event.venue}</p><p>{event.description}</p></article>)}<a href="#pathways">Explore youth pathways ↓</a></div>}
+        {tab === "upcoming" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↗</span><p className={styles.cardEyebrow}>UP NEXT</p><h3>Upcoming youth activities</h3>{eventsLoading?<p>Loading published activities…</p>:eventsError?<p role="alert">{eventsError}</p>:events.length===0?<p>No youth activities have been published yet. Approved events will appear here with their date, venue and details.</p>:upcomingEvents.map(event=><article key={event.id}><p className={styles.cardEyebrow}>{event.lifecycle_status==="current"?"HAPPENING NOW":"UPCOMING"} · {event.category}</p><h4>{event.title}</h4><p>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})} · {event.venue}</p><p>{event.description}</p><small>Published {new Date(event.published_at||event.created_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})}</small></article>)}<a href="#pathways">Explore youth pathways ↓</a></div>}
 
         {tab === "updates" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>◉</span><p className={styles.cardEyebrow}>YOUTH BULLETIN</p><h3>Your next update belongs here.</h3><p>Approved youth announcements, meeting notes, opportunities and important changes will be collected in this feed.</p><span className={styles.statusPill}>Awaiting first approved update</span></div>}
 
-        {tab === "past" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↶</span><p className={styles.cardEyebrow}>MEMORIES & MILESTONES</p><h3>Every great story starts somewhere.</h3><p>Past activities, approved photo galleries and community highlights will appear here after organisers publish them and confirm media permissions.</p><span className={styles.statusPill}>No past activities published yet</span></div>}
+        {tab === "past" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↶</span><p className={styles.cardEyebrow}>MEMORIES & MILESTONES</p><h3>Past youth activities</h3>{eventsLoading?<p>Loading activity history…</p>:eventsError?<p role="alert">{eventsError}</p>:pastEvents.length===0?<p>Completed, published youth activities will appear here automatically after their end time.</p>:pastEvents.map(event=><article key={event.id}><p className={styles.cardEyebrow}>PAST ACTIVITY · {event.category}</p><h4>{event.title}</h4><p>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})} · {event.venue}</p><p>{event.description}</p><small>Published {new Date(event.published_at||event.created_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})}</small></article>)}</div>}
 
         {tab === "voices" && <div className={styles.voicesPanel} role="tabpanel"><div className={styles.voiceHeading}><div><p className={styles.cardEyebrow}>LISTEN · SHARE · ENCOURAGE</p><h3>Community <em>voices.</em></h3></div><span className={styles.moderated}>✦ MODERATED SPACE</span></div><div className={styles.voiceEmpty}><span>“</span><h4>Your voice can encourage someone.</h4><p>Reflections, feedback and activity comments will be welcome here. To protect members—especially young people—comments will require a verified account and moderator approval before appearing publicly.</p><span className={styles.statusPill}>Commenting opens after secure member access is enabled</span></div></div>}
       </section>
