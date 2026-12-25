@@ -50,7 +50,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   const signResponse=await fetch(base+"/storage/v1/object/sign/faith-resources/"+encodedPath,{
    method:"POST",
    headers:{...headers,"Content-Type":"application/json"},
-   body:JSON.stringify({expiresIn:300}),
+   body:JSON.stringify({expiresIn:300,download:true}),
    cache:"no-store"
   });
   if(!signResponse.ok)return NextResponse.json({error:"The PDF could not be prepared. Check the temporary access policy and try again."},{status:403});
