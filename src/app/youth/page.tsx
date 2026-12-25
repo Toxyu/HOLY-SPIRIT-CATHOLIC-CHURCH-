@@ -31,7 +31,7 @@ export default function YouthPage() {
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
   const [events,setEvents]=useState<YouthEvent[]>([]);
-  const [eventsLoading,setEventsLoading]=useState(false);
+  const [eventsLoading,setEventsLoading]=useState(true);
   const [eventsError,setEventsError]=useState("");
   const [updates,setUpdates]=useState<YouthNotice[]>([]);
   const month = useMemo(() => {
@@ -43,7 +43,7 @@ export default function YouthPage() {
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const start = (month.getDay() + 6) % 7;
   const monthLabel = month.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
-  useEffect(()=>{let active=true;setEventsLoading(true);setEventsError("");
+  useEffect(()=>{let active=true;
     fetch("/api/events?group=youth&status=all",{cache:"no-store"})
       .then(async response=>{if(!response.ok)throw new Error("Failed");return response.json()})
       .then(rows=>{if(active)setEvents(Array.isArray(rows)?rows:[])})
