@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     if(!response.ok)return NextResponse.json({error:"Unable to load published church activities."},{status:502});
     const now=Date.now();
     const rows=(await response.json()).map((row:Record<string,unknown>)=>({...row,lifecycle_status:getTemporalStatus({...row,content_type:"event"},now)}))
-      .filter((row:{lifecycle_status:string})=>!status||status==="all"||row.lifecycle_status===status);
+      .filter((row:{lifecycle_status:string})=>row.lifecycle_status!=="scheduled"&&(!status||status==="all"||row.lifecycle_status===status));
     return NextResponse.json(rows,{headers:{"Cache-Control":"private, no-store, max-age=0"}});
   }catch{return NextResponse.json({error:"Church activities are temporarily unavailable."},{status:503});}
 }
