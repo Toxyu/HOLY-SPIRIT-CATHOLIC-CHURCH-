@@ -27,6 +27,8 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   const headers={apikey:key,Authorization:"Bearer "+access};
   const userResponse=await fetch(base+"/auth/v1/user",{headers,cache:"no-store"});
   if(!userResponse.ok)return NextResponse.json({error:"Your session has expired. Sign in again."},{status:401});
+  const user=await userResponse.json();
+  if(typeof user.id!=="string")return NextResponse.json({error:"Unable to verify your member account."},{status:401});
   const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,storage_path,price_kes,requires_payment,published&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
   if(!resourceResponse.ok)return NextResponse.json({error:"Unable to verify this publication."},{status:502});
   const rows=await resourceResponse.json();
@@ -38,7 +40,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   const accessResponse=await fetch(base+"/rest/v1/mock_resource_access",{
    method:"POST",
    headers:{...headers,"Content-Type":"application/json",Prefer:"return=minimal"},
-   body:JSON.stringify({resource_id:id,amount_kes:amount,expires_at:expiresAt}),
+   body:JSON.stringify({user_id:user.id,resource_id:id,amount_kes:amount,expires_at:expiresAt}),
    cache:"no-store"
   });
   if(!accessResponse.ok)return NextResponse.json({error:"The temporary mock access could not be created. Sign in again and retry."},{status:403});
