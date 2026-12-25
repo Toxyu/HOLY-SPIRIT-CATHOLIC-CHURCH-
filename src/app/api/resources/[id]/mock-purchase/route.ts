@@ -19,9 +19,9 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
  if(!url||!key)return NextResponse.json({error:"Publication service is not configured."},{status:503});
  try{
   const body=await request.json();
-  const phone=typeof body.phone==="string"?body.phone.replace(/[\\s+]/g,""):"";
+  const phone=typeof body.phone==="string"?body.phone.replace(/[\s+]/g,""):"";
   const amount=Number(body.amount_kes);
-  if(!/^(?:0[17]\\d{8}|254[17]\\d{8})$/.test(phone)||!Number.isSafeInteger(amount)||amount<1||amount>1000000)
+  if(!/^(?:0[17]\d{8}|254[17]\d{8})$/.test(phone)||!Number.isSafeInteger(amount)||amount<1||amount>1000000)
    return NextResponse.json({error:"Enter a valid Kenyan phone number and amount."},{status:400});
   const base=url.endsWith("/")?url.slice(0,-1):url;
   const headers={apikey:key,Authorization:"Bearer "+access};
