@@ -31,7 +31,7 @@ export async function POST(request:NextRequest){
   const maxVideo=100*1024*1024,maxImage=15*1024*1024;
   if(title.length<3||title.length>180||excerpt.length>1200||body.length>30000||!types.includes(postType)||(group&&!groups.includes(group))||!category||files.length>8||(postType==="video"&&!files.some(f=>f.type.startsWith("video/")))||(files.some(f=>!allowed.has(f.type)||f.size>(f.type.startsWith("video/")?maxVideo:maxImage))))return NextResponse.json({error:"Check the post details and media. Add up to 8 supported images/videos; videos max 100 MB and images max 15 MB each."},{status:400});
   const startDate=starts?new Date(starts):null,endDate=ends?new Date(ends):null,pubDate=publishAt?new Date(publishAt):null,expiry=expires?new Date(expires):null;
-  if((startDate&&!Number.isFinite(startDate.getTime()))||(endDate&&(!Number.isFinite(endDate.getTime())||(startDate&&endDate<=startDate)))||(pubDate&&!Number.isFinite(pubDate.getTime()))||(expiry&&(!Number.isFinite(expiry.getTime())||expiry<=(pubDate?.getTime()??Date.now()))))return NextResponse.json({error:"One or more dates are invalid. Activity end must follow its start and expiry must follow publication."},{status:400});
+  if((startDate&&!Number.isFinite(startDate.getTime()))||(endDate&&(!Number.isFinite(endDate.getTime())||(startDate&&endDate<=startDate)))||(pubDate&&!Number.isFinite(pubDate.getTime()))||(expiry&&(!Number.isFinite(expiry.getTime())||expiry.getTime()<=(pubDate?.getTime()??Date.now()))))return NextResponse.json({error:"One or more dates are invalid. Activity end must follow its start and expiry must follow publication."},{status:400});
   const media=[];
   for(const file of files){
    const path= randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-90);
