@@ -15,6 +15,8 @@ const services = [
   { title: "Church calendar", description: "View the calendar and published church activities.", href: "/calendar" },
   { title: "Giving", description: "View the church giving categories and contribution details.", href: "/giving" },
   { title: "Faith resources", description: "Browse available faith and formation resources.", href: "/resources" },
+  { title: "Mass readings & pamphlets", description: "Find published Mass readings, parish pamphlets and weekly booklets.", href: "/resources?category=Pamphlets" },
+  { title: "Mass songs", description: "Browse published Mass song copies and worship materials.", href: "/resources?category=Mass%20Songs" },
   { title: "Community", description: "Find community care, service and local notices.", href: "/community" },
 ];
 
@@ -87,6 +89,29 @@ export default function HomePage() {
           <div className="panel-rule" /><span className="panel-small">ST PETER’S · RUAI PARISH</span>
         </aside>
         <div className="scroll-cue" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
+      </section>
+
+      <section className="church-history section-wrap" id="church-history">
+        <div className="church-history-heading">
+          <p className="eyebrow">OUR PARISH · RUAI</p>
+          <h2>Our church, <em>past and future.</em></h2>
+          <p>Remembering the church community that brought us here while looking ahead to the proposed place of worship.</p>
+        </div>
+        <div className="church-history-gallery">
+          <figure className="church-history-figure">
+            <img src="https://raw.githubusercontent.com/Toxyu/HOLY-SPIRIT-CATHOLIC-CHURCH-/main/holy%20spirit%20church%20project/old%20church.jpeg" alt="The original Holy Spirit Church building at St Peter's Parish, Ruai." loading="lazy" />
+            <figcaption>Old Church</figcaption>
+          </figure>
+          <figure className="church-history-figure">
+            <img src="https://raw.githubusercontent.com/Toxyu/HOLY-SPIRIT-CATHOLIC-CHURCH-/main/holy%20spirit%20church%20project/new%20church.jpeg" alt="Proposed Holy Spirit Church building design." loading="lazy" />
+            <figcaption>Proposed Church</figcaption>
+          </figure>
+        </div>
+        <div className="church-resource-shortcuts">
+          <a href="/resources?category=Mass%20Readings">Mass readings ↗</a>
+          <a href="/resources?category=Pamphlets">Pamphlet copies · KES 20 ↗</a>
+          <a href="/resources?category=Mass%20Songs">Mass song copies · KES 20 ↗</a>
+        </div>
       </section>
 
       <section className="pillars section-wrap" id="community">
