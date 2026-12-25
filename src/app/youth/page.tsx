@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import styles from "./youth.module.css";
 
 type Tab = "discover" | "calendar" | "upcoming" | "updates" | "past" | "voices";
-type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;ends_at:string|null;created_at:string;published_at:string|null;venue:string;group_slug:string|null;lifecycle_status:"upcoming"|"current"|"past"};
+type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;ends_at:string|null;created_at:string;published_at:string|null;venue:string;group_slug:string|null;lifecycle_status:"upcoming"|"current"|"past"};\ntype YouthNotice = {id:string;title:string;body:string;category:string;published_at:string|null;created_at:string};
 const tabs: { id: Tab; label: string; icon: string }[] = [
   { id: "discover", label: "Discover", icon: "✦" },
   { id: "calendar", label: "Calendar", icon: "▦" },
@@ -31,7 +31,7 @@ export default function YouthPage() {
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
   const [events,setEvents]=useState<YouthEvent[]>([]);
   const [eventsLoading,setEventsLoading]=useState(false);
-  const [eventsError,setEventsError]=useState("");
+  const [eventsError,setEventsError]=useState("");\n  const [updates,setUpdates]=useState<YouthNotice[]>([]);
   const month = useMemo(() => {
     const date = new Date();
     date.setDate(1);
@@ -49,7 +49,7 @@ export default function YouthPage() {
       .finally(()=>{if(active)setEventsLoading(false)});
     return()=>{active=false};
   },[]);
-  const selectedEvents=events.filter(event=>{const d=new Date(event.starts_at);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth()&&(selectedDate===null||d.getDate()===selectedDate)});
+  useEffect(()=>{let active=true;fetch("/api/notices?group=youth",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Failed");return r.json()}).then(rows=>{if(active)setUpdates(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setEventsError("Youth updates are temporarily unavailable.")});return()=>{active=false}},[]);\n  const selectedEvents=events.filter(event=>{const d=new Date(event.starts_at);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth()&&(selectedDate===null||d.getDate()===selectedDate)});
   const upcomingEvents=events.filter(event=>event.lifecycle_status==="upcoming"||event.lifecycle_status==="current");
   const pastEvents=events.filter(event=>event.lifecycle_status==="past").sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
 
@@ -101,7 +101,7 @@ export default function YouthPage() {
 
         {tab === "upcoming" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↗</span><p className={styles.cardEyebrow}>UP NEXT</p><h3>Upcoming youth activities</h3>{eventsLoading?<p>Loading published activities…</p>:eventsError?<p role="alert">{eventsError}</p>:events.length===0?<p>No youth activities have been published yet. Approved events will appear here with their date, venue and details.</p>:upcomingEvents.map(event=><article key={event.id}><p className={styles.cardEyebrow}>{event.lifecycle_status==="current"?"HAPPENING NOW":"UPCOMING"} · {event.category}</p><h4>{event.title}</h4><p>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})} · {event.venue}</p><p>{event.description}</p><small>Published {new Date(event.published_at||event.created_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})}</small></article>)}<a href="#pathways">Explore youth pathways ↓</a></div>}
 
-        {tab === "updates" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>◉</span><p className={styles.cardEyebrow}>YOUTH BULLETIN</p><h3>Your next update belongs here.</h3><p>Approved youth announcements, meeting notes, opportunities and important changes will be collected in this feed.</p><span className={styles.statusPill}>Awaiting first approved update</span></div>}
+        {tab === "updates" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>◉</span><p className={styles.cardEyebrow}>YOUTH BULLETIN</p><h3>Updates from your community.</h3>{updates.length===0?<p>Approved youth announcements, meeting notes and opportunities will appear here when published by the church team.</p>:updates.map(item=><article key={item.id}><p className={styles.cardEyebrow}>{item.category} · PUBLISHED {new Date(item.published_at||item.created_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})}</p><h4>{item.title}</h4><p>{item.body}</p></article>)}</div>}
 
         {tab === "past" && <div className={styles.emptyPanel} role="tabpanel"><span className={styles.emptyIcon}>↶</span><p className={styles.cardEyebrow}>MEMORIES & MILESTONES</p><h3>Past youth activities</h3>{eventsLoading?<p>Loading activity history…</p>:eventsError?<p role="alert">{eventsError}</p>:pastEvents.length===0?<p>Completed, published youth activities will appear here automatically after their end time.</p>:pastEvents.map(event=><article key={event.id}><p className={styles.cardEyebrow}>PAST ACTIVITY · {event.category}</p><h4>{event.title}</h4><p>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})} · {event.venue}</p><p>{event.description}</p><small>Published {new Date(event.published_at||event.created_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})}</small></article>)}</div>}
 
