@@ -29,11 +29,11 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   if(!userResponse.ok)return NextResponse.json({error:"Your session has expired. Sign in again."},{status:401});
   const user=await userResponse.json();
   if(typeof user.id!=="string")return NextResponse.json({error:"Unable to verify your member account."},{status:401});
-  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,description,resource_type,storage_path,price_kes,requires_payment,published&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
+  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,description,resource_type,storage_path,price_kes,requires_payment,published,expires_at,archived_at&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
   if(!resourceResponse.ok)return NextResponse.json({error:"Unable to verify this publication."},{status:502});
   const rows=await resourceResponse.json();
   const resource=rows[0];
-  if(!resource||!resource.published||!resource.storage_path)return NextResponse.json({error:"This publication is not available."},{status:404});
+  if(!resource||!resource.published||resource.archived_at||(resource.expires_at&&Date.parse(resource.expires_at)<=Date.now())||!resource.storage_path)return NextResponse.json({error:"This publication is not available."},{status:404});
   const fixedPriceCategories=["mass readings","pamphlets","mass songs"];
   const fixedPrice=fixedPriceCategories.includes(String(resource.resource_type||"").trim().toLowerCase());
   if(!resource.requires_payment||Number(resource.price_kes)!==amount||(fixedPrice&&amount!==20))
