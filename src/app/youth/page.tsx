@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import styles from "./youth.module.css";
 
 type Tab = "discover" | "calendar" | "upcoming" | "updates" | "past" | "voices";
-type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;ends_at:string|null;created_at:string;published_at:string|null;venue:string;group_slug:string|null;lifecycle_status:"upcoming"|"current"|"past"};\ntype YouthNotice = {id:string;title:string;body:string;category:string;published_at:string|null;created_at:string};
+type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;ends_at:string|null;created_at:string;published_at:string|null;venue:string;group_slug:string|null;lifecycle_status:"upcoming"|"current"|"past"};
+type YouthNotice = {id:string;title:string;body:string;category:string;published_at:string|null;created_at:string};
 const tabs: { id: Tab; label: string; icon: string }[] = [
   { id: "discover", label: "Discover", icon: "✦" },
   { id: "calendar", label: "Calendar", icon: "▦" },
