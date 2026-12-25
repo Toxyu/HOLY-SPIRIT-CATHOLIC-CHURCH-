@@ -29,13 +29,15 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   if(!userResponse.ok)return NextResponse.json({error:"Your session has expired. Sign in again."},{status:401});
   const user=await userResponse.json();
   if(typeof user.id!=="string")return NextResponse.json({error:"Unable to verify your member account."},{status:401});
-  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,storage_path,price_kes,requires_payment,published&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
+  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,description,resource_type,storage_path,price_kes,requires_payment,published&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
   if(!resourceResponse.ok)return NextResponse.json({error:"Unable to verify this publication."},{status:502});
   const rows=await resourceResponse.json();
   const resource=rows[0];
   if(!resource||!resource.published||!resource.storage_path)return NextResponse.json({error:"This publication is not available."},{status:404});
-  if(!resource.requires_payment||Number(resource.price_kes)!==amount)
-   return NextResponse.json({error:"Enter the exact published price for this item."},{status:400});
+  const fixedPriceCategories=["mass readings","pamphlets","mass songs"];
+  const fixedPrice=fixedPriceCategories.includes(String(resource.resource_type||"").trim().toLowerCase());
+  if(!resource.requires_payment||Number(resource.price_kes)!==amount||(fixedPrice&&amount!==20))
+   return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs are priced at KES 20. Enter 20 to continue.":"Enter the exact published price for this item."},{status:400});
   const expiresAt=new Date(Date.now()+5*60*1000).toISOString();
   const accessResponse=await fetch(base+"/rest/v1/mock_resource_access",{
    method:"POST",
@@ -59,7 +61,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   return NextResponse.json({
    mode:"mock",push_status:"SIMULATED",charged:false,receipt_issued:false,
    access_expires_at:expiresAt,title:resource.title,download_url:downloadUrl,
-   message:"MOCK PUSH ONLY. No provider was contacted and no money was charged. Temporary PDF preview access expires in five minutes."
+   message:"MOCK PAYMENT CONFIRMED. No provider was contacted and no money was charged. Temporary PDF access expires in five minutes."
   },{headers:{"Cache-Control":"no-store"},status:200});
  }catch{
   return NextResponse.json({error:"Unable to simulate this purchase."},{status:400});
