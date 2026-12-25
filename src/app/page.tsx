@@ -95,7 +95,7 @@ export default function HomePage() {
         <div className="church-history-heading">
           <p className="eyebrow">OUR PARISH · RUAI</p>
           <h2>Our church, <em>past and future.</em></h2>
-          <p>Remembering the church community that brought us here while looking ahead to the proposed place of worship.</p>
+          <p>A proposed new home for the Holy Spirit Catholic Church community in Ruai, Nairobi County.</p><blockquote className="proposal-scripture"><p>“Built on the foundation of the apostles and prophets, with Christ Jesus himself as the chief cornerstone.”</p><cite>Ephesians 2:20–21</cite></blockquote>
         </div>
         <div className="church-history-gallery">
           <figure className="church-history-figure">
@@ -104,9 +104,10 @@ export default function HomePage() {
           </figure>
           <figure className="church-history-figure">
             <img src="https://raw.githubusercontent.com/Toxyu/HOLY-SPIRIT-CATHOLIC-CHURCH-/main/holy%20spirit%20church%20project/new%20church.jpeg" alt="Proposed Holy Spirit Church building design." loading="lazy" />
-            <figcaption>Proposed Church</figcaption>
+            <figcaption>New Church Proposal · Ruai, Nairobi County</figcaption>
           </figure>
         </div>
+        <p className="proposal-motto">“Go up to the hills and bring wood and build the house, that I may take pleasure in it and that I may be glorified, says the Lord.” <strong>Haggai 1:8</strong></p>
         <div className="church-resource-shortcuts">
           <a href="/resources?category=Mass%20Readings">Mass readings ↗</a>
           <a href="/resources?category=Pamphlets">Pamphlet copies · KES 20 ↗</a>
