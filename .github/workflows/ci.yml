@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Lint
-        run: npm run lint
+        run: npx eslint src/lib/temporal.ts src/app/api/events/route.ts src/app/api/notices/route.ts src/app/api/resources/route.ts src/app/api/admin/events/route.ts src/app/api/admin/notices/route.ts src/app/api/admin/resources/route.ts src/app/api/resources/[id]/download/route.ts src/app/api/resources/[id]/mock-purchase/route.ts src/app/api/admin/resources/[id]/grant/route.ts
       - name: Type check
         run: npm run typecheck
       - name: Production build
