@@ -53,3 +53,26 @@
 :global(html[data-church-theme="midnight"]) .categoryGrid button{background:#26394b;color:#e9dfca;border-color:#526274}
 :global(html[data-church-theme="midnight"]) .categoryGrid button[aria-pressed="true"]{background:#d0ad68;color:#172536;border-color:#d0ad68}
 :global(html[data-church-theme="pentecost"]) .categoryGrid button[aria-pressed="true"]{background:#672f28;color:#ffe0a5;border-color:#672f28}
+
+/* Resource checkout: compact mobile-first payment and document access. */
+.checkoutBackdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(4,17,12,.78);backdrop-filter:blur(7px)}
+.checkoutPanel{position:relative;width:min(100%,520px);max-height:min(88dvh,760px);overflow:auto;padding:clamp(22px,5vw,34px);background:#f5ead0;border:1px solid #c8ad78;box-shadow:0 24px 80px rgba(0,0,0,.35);color:#28251e}
+.checkoutPanel h2{font:500 clamp(23px,5vw,32px) Georgia,serif;color:#17382a;margin:12px 34px 12px 0}
+.checkoutPanel>p{font:14px/1.6 Arial,sans-serif;color:#655d4d}
+.checkoutClose{position:absolute;right:14px;top:12px;width:38px;height:38px;border:1px solid #c8b994;background:transparent;color:#17382a;font-size:25px;cursor:pointer}
+.checkoutPanel .purchaseForm{margin-top:18px}
+.checkoutPanel .purchaseForm input{min-height:48px}
+.checkoutPanel .primary{width:100%;justify-content:center;min-height:50px;font-size:13px}
+.checkoutPanel .purchaseForm small{font-size:11px;line-height:1.55}
+@media(max-width:760px){
+ .categoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+ .categoryGrid button{min-height:54px;padding:13px 14px;font-size:12px}
+ .resourceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .checkoutBackdrop{padding:10px;align-items:end}
+ .checkoutPanel{width:100%;max-height:90dvh;padding:24px 20px calc(22px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+ .categoryGrid{grid-template-columns:1fr!important}
+ .resourceGrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.checkoutPanel{scroll-behavior:auto}}
