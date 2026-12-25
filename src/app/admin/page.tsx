@@ -1,3 +1,3 @@
-import AdminPage from "@/components/admin-page";
+import AdminEntry from "@/components/admin-entry";
 export const metadata={title:"Church Administration"};
-export default function Page(){return <AdminPage/>}
+export default function Page(){return <AdminEntry/>}
