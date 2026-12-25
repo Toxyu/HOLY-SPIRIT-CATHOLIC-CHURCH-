@@ -11,8 +11,9 @@ export async function GET(request: NextRequest) {
   if(!url||!key)return NextResponse.json({error:"Church events service is not configured."},{status:503});
   const query=new URLSearchParams({select:"id,group_slug,title,description,category,starts_at,ends_at,venue,created_at,published_at,updated_at",published:"eq.true",archived_at:"is.null",order:"starts_at.asc",limit:"500"});
   if(group)query.set("group_slug",`eq.${group}`);
-  if(from)query.set("starts_at",`gte.${from}`);
-  if(to)query.append("starts_at",`lt.${to}`);
+  if(from&&to)query.set("and",`(starts_at.gte.${from},starts_at.lt.${to})`);
+  else if(from)query.set("starts_at",`gte.${from}`);
+  else if(to)query.set("starts_at",`lt.${to}`);
   try{
     const response=await fetch(`${url.replace(/\/$/,"")}/rest/v1/church_events?${query}`,{headers:{apikey:key},cache:"no-store"});
     if(!response.ok)return NextResponse.json({error:"Unable to load published church activities."},{status:502});
