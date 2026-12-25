@@ -5,10 +5,10 @@ export async function GET(request:NextRequest,{params}:{params:Promise<{id:strin
  if(!url||!key)return NextResponse.json({error:"Resource service is not configured."},{status:503});
  const base=url.endsWith("/")?url.slice(0,-1):url;const headers:Record<string,string>={apikey:key};if(access)headers.Authorization="Bearer "+access;
  try{
-  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,storage_path,requires_payment,published&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
+  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,storage_path,requires_payment,published,expires_at,archived_at&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
   if(!resourceResponse.ok)return NextResponse.json({error:"Unable to retrieve this resource."},{status:502});
   const rows=await resourceResponse.json();const resource=rows[0];
-  if(!resource||!resource.published||!resource.storage_path)return NextResponse.json({error:"This resource is not currently available."},{status:404});
+  if(!resource||!resource.published||resource.archived_at||(resource.expires_at&&Date.parse(resource.expires_at)<=Date.now())||!resource.storage_path)return NextResponse.json({error:"This resource is not currently available."},{status:404});
   if(resource.requires_payment){
    if(!access)return NextResponse.json({error:"Sign in and complete the required payment before downloading."},{status:401});
    const entitlementResponse=await fetch(base+"/rest/v1/resource_entitlements?select=id&resource_id=eq."+id+"&limit=1",{headers:{apikey:key,Authorization:"Bearer "+access},cache:"no-store"});
