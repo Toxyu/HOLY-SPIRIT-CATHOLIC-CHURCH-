@@ -33,3 +33,18 @@ create policy "members read own mpesa transactions" on public.mpesa_transactions
 drop trigger if exists mpesa_transactions_updated_at on public.mpesa_transactions;
 create trigger mpesa_transactions_updated_at before update on public.mpesa_transactions
  for each row execute function public.set_updated_at();
+
+create table if not exists public.resource_entitlements (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete restrict,
+ resource_id uuid not null references public.faith_resources(id) on delete restrict,
+ transaction_id uuid not null unique references public.mpesa_transactions(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ unique(user_id,resource_id)
+);
+alter table public.resource_entitlements enable row level security;
+revoke all on public.resource_entitlements from anon, authenticated;
+grant select on public.resource_entitlements to authenticated;
+drop policy if exists "members read own resource entitlements" on public.resource_entitlements;
+create policy "members read own resource entitlements" on public.resource_entitlements
+ for select to authenticated using ((select auth.uid()) = user_id);
