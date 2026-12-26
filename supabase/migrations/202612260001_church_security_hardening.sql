@@ -32,3 +32,10 @@ grant execute on function public.claim_initial_church_admin(text) to authenticat
 
 revoke all on function public.has_finance_access() from public, anon;
 grant execute on function public.has_finance_access() to authenticated, service_role;
+
+-- Administrators must be able to preview and manage their private uploads.
+drop policy if exists church_media_admin_read_files on storage.objects;
+create policy church_media_admin_read_files
+on storage.objects for select
+to authenticated
+using (bucket_id = 'church-media' and private.is_church_admin());
