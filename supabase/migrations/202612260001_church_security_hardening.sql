@@ -30,8 +30,8 @@ grant execute on function public.handle_new_church_user() to service_role;
 revoke all on function public.claim_initial_church_admin(text) from public, anon, authenticated;
 grant execute on function public.claim_initial_church_admin(text) to service_role;
 
-revoke all on function public.has_finance_access() from public, anon;
-grant execute on function public.has_finance_access() to authenticated, service_role;
+revoke all on function public.has_finance_access() from public, anon, authenticated;
+grant execute on function public.has_finance_access() to service_role;
 
 -- Administrators must be able to preview and manage their private uploads.
 drop policy if exists church_media_admin_read_files on storage.objects;
@@ -39,3 +39,9 @@ create policy church_media_admin_read_files
 on storage.objects for select
 to authenticated
 using (bucket_id = 'church-media' and private.is_church_admin());
+
+-- A signed-in user may read only their own staff role. This removes the need
+-- for an externally callable SECURITY DEFINER finance-role probe.
+drop policy if exists staff_roles_read_own on public.staff_roles;
+create policy staff_roles_read_own on public.staff_roles
+for select to authenticated using (user_id = (select auth.uid()));
