@@ -48,3 +48,17 @@ grant select on public.resource_entitlements to authenticated;
 drop policy if exists "members read own resource entitlements" on public.resource_entitlements;
 create policy "members read own resource entitlements" on public.resource_entitlements
  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists faith_resources_verified_purchase_read on storage.objects;
+create policy faith_resources_verified_purchase_read on storage.objects
+ for select to authenticated
+ using (
+  bucket_id='faith-resources'
+  and exists (
+   select 1 from public.faith_resources r
+   join public.resource_entitlements e on e.resource_id=r.id
+   where r.storage_path=objects.name and r.published=true
+    and r.archived_at is null and (r.expires_at is null or r.expires_at>now())
+    and e.user_id=(select auth.uid())
+  )
+ );
