@@ -35,6 +35,7 @@ export async function POST(request:NextRequest){
    }
   }else if(!success){
    await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+tx.id+"&status=neq.confirmed"),{method:"PATCH",headers:{...headers,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"failed",result_code:resultCode,result_description:String(verified.ResultDesc||cb?.ResultDesc||"Payment not completed").slice(0,250),callback_payload:body}),cache:"no-store"});
+   if(tx.purpose==="giving"&&tx.giving_intent_id) await fetch(supabaseUrl("/rest/v1/giving_intents?id=eq."+tx.giving_intent_id+"&status=eq.pending"),{method:"PATCH",headers:{...headers,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"failed"}),cache:"no-store"});
   }
   return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
  }catch{return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});}
