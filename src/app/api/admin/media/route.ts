@@ -19,7 +19,21 @@ export async function GET(request:NextRequest){
  const ctx=await context(request);if(!ctx)return NextResponse.json({error:"Master administrator access is required."},{status:403});
  const r=await fetch(ctx.base+"/rest/v1/church_media_posts?select=*&order=created_at.desc&limit=300",{headers:{apikey:ctx.key,Authorization:"Bearer "+ctx.token},cache:"no-store"});
  if(!r.ok)return NextResponse.json({error:"Unable to load the media library."},{status:502});
- return NextResponse.json(await r.json(),{headers:{"Cache-Control":"private, no-store"}});
+ const rows=await r.json();
+ const signedRows=await Promise.all(rows.map(async(post:{media?:{path:string;url?:string;mime_type:string;file_name:string;size:number}[]})=>{
+  const media=await Promise.all((Array.isArray(post.media)?post.media:[]).map(async(item)=>{
+   if(!item?.path||typeof item.path!=="string"||item.path.includes(".."))return null;
+   const encoded=item.path.split("/").map(part=>encodeURIComponent(part)).join("/");
+   const signed=await fetch(ctx.base+"/storage/v1/object/sign/church-media/"+encoded,{method:"POST",headers:{apikey:ctx.key,Authorization:"Bearer "+ctx.token,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:3600}),cache:"no-store"});
+   if(!signed.ok)return null;
+   const data=await signed.json(),signedPath=data.signedURL||data.signedUrl;
+   if(typeof signedPath!=="string")return null;
+   const signedUrl=signedPath.startsWith("http")?signedPath:ctx.base+"/storage/v1"+(signedPath.startsWith("/")?signedPath:"/"+signedPath);
+   return {...item,url:signedUrl};
+  }));
+  return {...post,media:media.filter(Boolean)};
+ }));
+ return NextResponse.json(signedRows,{headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(request:NextRequest){
  const ctx=await context(request);if(!ctx)return NextResponse.json({error:"Master administrator access is required."},{status:403});
