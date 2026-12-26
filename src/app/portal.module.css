@@ -76,3 +76,12 @@
  .resourceGrid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.checkoutPanel{scroll-behavior:auto}}
+
+/* Accessible password visibility controls for member authentication. */
+.passwordField{position:relative;display:flex;align-items:center;width:100%;margin:7px 0 12px}
+.panel .passwordField input{width:100%;margin:0;padding-right:72px;min-height:48px}
+.passwordToggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);min-width:54px;min-height:34px;padding:5px 8px;border:1px solid #cfc3a8;background:#f4ecd9;color:#17382a;font:700 11px Arial,sans-serif;cursor:pointer}
+.passwordToggle:focus-visible{outline:2px solid #b58d4b;outline-offset:2px}
+.passwordMatch,.passwordMismatch{margin:0 0 10px;font:11px/1.5 Arial,sans-serif}
+.passwordMatch{color:#24643d}.passwordMismatch{color:#a33d2d}
+:global(html[data-church-theme="midnight"]) .passwordToggle{background:#26394b;color:#f1e7d2;border-color:#526274}
