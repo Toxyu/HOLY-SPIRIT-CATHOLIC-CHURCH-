@@ -1,0 +1,61 @@
+import {NextRequest,NextResponse} from "next/server";
+import {darajaConfigured,initiateStk,normalizeKenyanPhone,newReference,supabaseAdminHeaders,supabaseUrl} from "@/lib/daraja";
+export const runtime="nodejs";
+const categories=new Set(["Tithe","Offering","Thanksgiving","Building fund","Pastoral care","Community outreach"]);
+export async function POST(request:NextRequest){
+ if(!darajaConfigured())return NextResponse.json({error:"M-Pesa checkout is not configured. No payment has been initiated."},{status:503});
+ const access=request.cookies.get("church_access_token")?.value;
+ const base=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,"");
+ const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+ if(!access||!base||!anon)return NextResponse.json({error:"Sign in before making a payment."},{status:401});
+ try{
+  const body=await request.json() as Record<string,unknown>;
+  const userRes=await fetch(base+"/auth/v1/user",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
+  if(!userRes.ok)return NextResponse.json({error:"Your session has expired."},{status:401});
+  const user=await userRes.json() as {id?:string};
+  if(!user.id)return NextResponse.json({error:"Unable to verify your account."},{status:401});
+  const phone=normalizeKenyanPhone(body.phone);
+  if(!phone)return NextResponse.json({error:"Enter a valid Safaricom or supported Kenyan mobile number."},{status:400});
+  const purpose=body.purpose==="resource"?"resource":body.purpose==="giving"?"giving":null;
+  if(!purpose)return NextResponse.json({error:"Select a valid payment option."},{status:400});
+  let amount=0,givingIntentId:string|null=null,resourceId:string|null=null,description="";
+  const headers={apikey:anon,Authorization:"Bearer "+access};
+  if(purpose==="giving"){
+   const category=typeof body.category==="string"?body.category:"";
+   amount=Number(body.amount_kes);
+   if(!categories.has(category)||!Number.isSafeInteger(amount)||amount<1||amount>1000000)
+    return NextResponse.json({error:"Check the giving category and amount."},{status:400});
+   const saved=await fetch(base+"/rest/v1/giving_intents",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({user_id:user.id,giving_category:category,amount_kes:amount,phone,status:"pending"}),cache:"no-store"});
+   if(!saved.ok)return NextResponse.json({error:"Unable to create your giving record."},{status:403});
+   const rows=await saved.json() as Array<{id:string}>;
+   givingIntentId=rows[0]?.id;if(!givingIntentId)return NextResponse.json({error:"Giving record was not created."},{status:502});
+   description="Church "+category;
+  }else{
+   resourceId=typeof body.resource_id==="string"?body.resource_id:"";
+   if(!/^[0-9a-f-]{36}$/i.test(resourceId))return NextResponse.json({error:"Select a valid resource."},{status:400});
+   const res=await fetch(base+"/rest/v1/faith_resources?select=id,title,resource_type,price_kes,requires_payment,published,expires_at,archived_at&id=eq."+resourceId+"&limit=1",{headers,cache:"no-store"});
+   if(!res.ok)return NextResponse.json({error:"Unable to verify this resource."},{status:502});
+   const rows=await res.json() as Array<{id:string;title:string;resource_type:string;price_kes:number;requires_payment:boolean;published:boolean;expires_at:string|null;archived_at:string|null}>;
+   const item=rows[0];
+   if(!item||!item.published||item.archived_at||(item.expires_at&&Date.parse(item.expires_at)<=Date.now())||!item.requires_payment)
+    return NextResponse.json({error:"This resource is unavailable for purchase."},{status:404});
+   amount=Number(item.price_kes);
+   const fixed=["mass readings","pamphlets","mass songs"].includes((item.resource_type||"").trim().toLowerCase());
+   if(!Number.isSafeInteger(amount)||amount<1||(fixed&&amount!==20))return NextResponse.json({error:"The published resource price is invalid. Contact the church office."},{status:409});
+   description="Church resource";
+  }
+  const reference=newReference();
+  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,purpose,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
+  if(!created.ok)return NextResponse.json({error:"Unable to securely create the payment record."},{status:503});
+  const transactionRows=await created.json() as Array<{id:string}>;
+  const transaction=transactionRows[0];if(!transaction?.id)return NextResponse.json({error:"Payment record was not created."},{status:503});
+  try{
+   const stk=await initiateStk({phone,amount,accountReference:reference,transactionDesc:description});
+   await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+transaction.id),{method:"PATCH",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({merchant_request_id:stk.MerchantRequestID,checkout_request_id:stk.CheckoutRequestID,status:"pending"}),cache:"no-store"});
+   return NextResponse.json({status:"pending",message:stk.CustomerMessage||"STK Push sent. Enter your M-Pesa PIN on your phone to complete payment.",transaction_id:transaction.id},{status:202,headers:{"Cache-Control":"no-store"}});
+  }catch{
+   await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+transaction.id),{method:"PATCH",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({status:"failed",result_description:"STK request could not be initiated"}),cache:"no-store"});
+   return NextResponse.json({error:"Safaricom could not initiate the STK prompt. No payment was confirmed; please retry."},{status:502});
+  }
+ }catch{return NextResponse.json({error:"Unable to start the payment. Please try again."},{status:400});}
+}
