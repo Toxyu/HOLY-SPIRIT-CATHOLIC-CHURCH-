@@ -6,5 +6,20 @@ export async function GET(request:NextRequest){
  const group=request.nextUrl.searchParams.get("group");if(group){if(!["cwa","cma","mym","ysc","youth"].includes(group))return NextResponse.json({error:"Invalid group."},{status:400});q.set("group_slug","eq."+group);}
  const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/church_media_posts?"+q,{headers:{apikey:key},cache:"no-store"});
  if(!r.ok)return NextResponse.json({error:"Unable to load church media."},{status:502});
- const rows=await r.json(),now=Date.now();return NextResponse.json(rows.filter((x:{published_at:string|null})=>!x.published_at||Date.parse(x.published_at)<=now),{headers:{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"}});
+ const rows=await r.json(),now=Date.now();
+ const visible=rows.filter((x:{published_at:string|null})=>!x.published_at||Date.parse(x.published_at)<=now);
+ const signedRows=await Promise.all(visible.map(async(post:{media?:{path:string;url?:string;mime_type:string;file_name:string;size:number}[]})=>{
+  const media=await Promise.all((Array.isArray(post.media)?post.media:[]).map(async(item)=>{
+   if(!item?.path||typeof item.path!=="string"||item.path.includes(".."))return null;
+   const encoded=item.path.split("/").map(part=>encodeURIComponent(part)).join("/");
+   const signed=await fetch(url.replace(/\/$/,"")+"/storage/v1/object/sign/church-media/"+encoded,{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:3600}),cache:"no-store"});
+   if(!signed.ok)return null;
+   const data=await signed.json(),signedPath=data.signedURL||data.signedUrl;
+   if(typeof signedPath!=="string")return null;
+   const signedUrl=signedPath.startsWith("http")?signedPath:url.replace(/\/$/,"")+"/storage/v1"+(signedPath.startsWith("/")?signedPath:"/"+signedPath);
+   return {...item,url:signedUrl};
+  }));
+  return {...post,media:media.filter(Boolean)};
+ }));
+ return NextResponse.json(signedRows,{headers:{"Cache-Control":"private, no-store"}});
 }
