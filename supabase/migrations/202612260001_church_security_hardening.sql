@@ -27,8 +27,8 @@ grant execute on function public.handle_new_church_user() to service_role;
 
 -- Bootstrap requires an authenticated user plus the one-time secret stored as
 -- a hash in the private schema; anonymous execution is never permitted.
-revoke all on function public.claim_initial_church_admin(text) from public, anon;
-grant execute on function public.claim_initial_church_admin(text) to authenticated, service_role;
+revoke all on function public.claim_initial_church_admin(text) from public, anon, authenticated;
+grant execute on function public.claim_initial_church_admin(text) to service_role;
 
 revoke all on function public.has_finance_access() from public, anon;
 grant execute on function public.has_finance_access() to authenticated, service_role;
