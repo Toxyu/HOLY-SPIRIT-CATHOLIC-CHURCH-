@@ -10,6 +10,7 @@ export const runtime="nodejs";
  * - never contacts a payment provider or creates a payment receipt
  */
 export async function POST(request:NextRequest,{params}:{params:Promise<{id:string}>}){
+ if(process.env.NODE_ENV==="production")return NextResponse.json({error:"Paid PDF checkout is temporarily unavailable until live payment verification is enabled. No payment has been taken."},{status:503,headers:{"Cache-Control":"no-store"}});
  const {id}=await params;
  if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid publication."},{status:400});
  const access=request.cookies.get("church_access_token")?.value;
