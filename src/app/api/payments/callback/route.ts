@@ -28,7 +28,7 @@ export async function POST(request:NextRequest){
     const lookup=await fetch(supabaseUrl("/rest/v1/mpesa_transactions?select=id,user_id,resource_id&id=eq."+tx.id+"&status=eq.confirmed&limit=1"),{headers,cache:"no-store"});
     const confirmed=lookup.ok?await lookup.json() as Array<{id:string;user_id:string;resource_id:string|null}>:[];
     const item=confirmed[0];
-    if(item?.resource_id) await fetch(supabaseUrl("/rest/v1/resource_entitlements"),{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({user_id:item.user_id,resource_id:item.resource_id,transaction_id:item.id}),cache:"no-store"});
+    if(item?.resource_id) await fetch(supabaseUrl("/rest/v1/resource_entitlements"),{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({user_id:item.user_id,resource_id:item.resource_id,transaction_id:item.id,payment_reference:receipt,granted_by:null}),cache:"no-store"});
    }
    if(updated.ok&&tx.purpose==="giving"&&tx.giving_intent_id){
     await fetch(supabaseUrl("/rest/v1/giving_intents?id=eq."+tx.giving_intent_id+"&status=eq.pending"),{method:"PATCH",headers:{...headers,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"confirmed",provider_reference:receipt,confirmed_at:new Date().toISOString()}),cache:"no-store"});
