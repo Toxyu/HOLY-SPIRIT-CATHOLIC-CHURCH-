@@ -20,21 +20,18 @@ function applyTheme(theme: ThemeId) {
 
 export function ThemeExperience({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeId>("parchment");
-  const [ready, setReady] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
 
   useEffect(() => {
     let saved: string | null = null;
-    let welcomed = false;
-    try {
-      saved = localStorage.getItem("holy-spirit-theme");
-      welcomed = localStorage.getItem("holy-spirit-welcomed") === "yes";
-    } catch {}
+    try { saved = localStorage.getItem("holy-spirit-theme"); } catch {}
     const valid = themes.some((item) => item.id === saved) ? saved as ThemeId : "parchment";
     setTheme(valid);
     applyTheme(valid);
-    setShowWelcome(!welcomed);
-    setReady(true);
+    // A fresh document visit always receives the parish welcome. Internal route
+    // navigation does not remount this root experience.
+    const timer = window.setTimeout(() => setShowWelcome(false), 5600);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function choose(next: ThemeId) {
@@ -43,23 +40,34 @@ export function ThemeExperience({ children }: { children: React.ReactNode }) {
   }
 
   function enter() {
-    try { localStorage.setItem("holy-spirit-welcomed", "yes"); } catch {}
     setShowWelcome(false);
   }
 
   return (
     <>
       {children}
-      {ready && showWelcome && (
+      {showWelcome && (
         <div className="welcome-stage" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-          <div className="welcome-atmosphere" aria-hidden="true"><span className="welcome-halo" /><span className="welcome-cross">✝</span><span className="welcome-star star-one">✧</span><span className="welcome-star star-two">✦</span></div>
+          <div className="welcome-atmosphere" aria-hidden="true">
+            <span className="welcome-cathedral-glow" />
+            <span className="welcome-halo" />
+            <span className="welcome-window"><i /><i /><i /><b /></span>
+            <span className="welcome-cross">✝</span>
+            <span className="welcome-dove">🕊</span>
+            <span className="welcome-ray ray-one" /><span className="welcome-ray ray-two" />
+            <span className="welcome-star star-one">✧</span><span className="welcome-star star-two">✦</span>
+            <span className="welcome-star star-three">✧</span>
+          </div>
           <div className="welcome-content">
             <p className="welcome-kicker">ST PETER’S · RUAI PARISH</p>
-            <div className="welcome-emblem" aria-hidden="true">✝</div>
-            <p className="welcome-overline">WELCOME TO</p>
-            <h1 id="welcome-title">Holy Spirit<br /><em>Catholic Church</em></h1>
-            <p className="welcome-subtitle">Choose the atmosphere for your visit.</p>
-            <div className="welcome-themes" role="group" aria-label="Choose a visual theme">
+            <div className="welcome-emblem" aria-hidden="true"><span>✝</span><i>✧</i></div>
+            <p className="welcome-overline">A PLACE OF FAITH · FELLOWSHIP · SERVICE</p>
+            <h1 id="welcome-title">Come, Holy Spirit.<br /><em>Welcome home.</em></h1>
+            <p className="welcome-subtitle">May the peace of Christ be with you.</p>
+            <div className="welcome-divider" aria-hidden="true"><span /><b>✦</b><span /></div>
+            <p className="welcome-church-name">HOLY SPIRIT CATHOLIC CHURCH</p>
+            <p className="welcome-location">RUAI · NAIROBI, KENYA</p>
+            <div className="welcome-themes" role="group" aria-label="Choose the website atmosphere">
               {themes.map((item) => (
                 <button key={item.id} type="button" className={theme === item.id ? "welcome-theme selected" : "welcome-theme"} onClick={() => choose(item.id)} aria-pressed={theme === item.id}>
                   <span className={"theme-swatch " + item.id}><span>{item.symbol}</span></span>
@@ -68,9 +76,11 @@ export function ThemeExperience({ children }: { children: React.ReactNode }) {
                 </button>
               ))}
             </div>
-            <button className="welcome-enter" type="button" onClick={enter}>Enter the church <span aria-hidden="true">→</span></button>
-            <p className="welcome-footnote">Your chosen theme will be remembered on this device.</p>
+            <button className="welcome-enter" type="button" onClick={enter}>ENTER THE CHURCH WEBSITE <span aria-hidden="true">→</span></button>
+            <p className="welcome-footnote">Your visit begins with faith. This welcome appears whenever you open the site.</p>
           </div>
+          <button className="welcome-skip" type="button" onClick={enter} aria-label="Skip introduction">Skip intro ↗</button>
+          <div className="welcome-progress" aria-hidden="true"><span /></div>
         </div>
       )}
     </>
