@@ -85,3 +85,19 @@
 .passwordMatch,.passwordMismatch{margin:0 0 10px;font:11px/1.5 Arial,sans-serif}
 .passwordMatch{color:#24643d}.passwordMismatch{color:#a33d2d}
 :global(html[data-church-theme="midnight"]) .passwordToggle{background:#26394b;color:#f1e7d2;border-color:#526274}
+
+/* Parish calendar: Kenya-local today, Sunday Mass and observance markers. */
+.calGrid>button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-width:0}
+.calGrid>button.sundayDay{background:#f1e7d1;border-color:#b99658;color:#684d22;font-weight:700}
+.calGrid>button.todayDay{outline:2px solid #a8782e;outline-offset:1px;font-weight:800}
+.calGrid>button.markedDay{border-bottom:3px solid #47745a}
+.calGrid>button.dayChosen{background:#17382a!important;color:#f4d68c!important;outline:2px solid #c49b52}
+.massDot{font:9px/1 Arial,sans-serif;color:#a37b36}
+.markerDot{font:15px/7px Arial,sans-serif;color:#47745a}
+.calendarLegend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:13px;color:#6e634f;font:10px Arial,sans-serif}
+.legendMass{color:#8a672d}.legendToday{border:1px solid #a8782e;padding:3px 7px}.legendEvent{color:#47745a}
+.dayObservances{max-width:760px;margin:14px 0;padding:16px 20px;background:rgba(255,251,238,.83);border:1px solid rgba(127,98,52,.28);color:#514632;font:12px/1.6 Arial,sans-serif}
+.dayObservances p{margin:7px 0}
+:global(html[data-church-theme="midnight"]) .calGrid>button.sundayDay{background:#3a3540;color:#f1d18a;border-color:#c5a76a}
+:global(html[data-church-theme="midnight"]) .calendarLegend,:global(html[data-church-theme="midnight"]) .dayObservances{color:#ded2bc}
+:global(html[data-church-theme="midnight"]) .dayObservances{background:#1b2b3b;border-color:#526274}
