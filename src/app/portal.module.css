@@ -95,7 +95,7 @@
 .massDot{font:9px/1 Arial,sans-serif;color:#a37b36}
 .markerDot{font:15px/7px Arial,sans-serif;color:#47745a}
 .calendarLegend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:13px;color:#6e634f;font:10px Arial,sans-serif}
-.legendMass{color:#8a672d}.legendToday{border:1px solid #a8782e;padding:3px 7px}.legendEvent{color:#47745a}
+.legendMass{color:#8a672d}.legendEvent{color:#47745a}
 .dayObservances{max-width:760px;margin:14px 0;padding:16px 20px;background:rgba(255,251,238,.83);border:1px solid rgba(127,98,52,.28);color:#514632;font:12px/1.6 Arial,sans-serif}
 .dayObservances p{margin:7px 0}
 :global(html[data-church-theme="midnight"]) .calGrid>button.sundayDay{background:#3a3540;color:#f1d18a;border-color:#c5a76a}
