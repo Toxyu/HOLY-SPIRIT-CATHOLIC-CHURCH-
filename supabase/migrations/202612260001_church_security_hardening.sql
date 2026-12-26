@@ -45,3 +45,33 @@ using (bucket_id = 'church-media' and private.is_church_admin());
 drop policy if exists staff_roles_read_own on public.staff_roles;
 create policy staff_roles_read_own on public.staff_roles
 for select to authenticated using (user_id = (select auth.uid()));
+
+-- Public Data API reads must not expose scheduled, expired, or archived items.
+drop policy if exists events_read_published on public.church_events;
+create policy events_read_published on public.church_events
+for select to anon, authenticated
+using (
+  (published = true and archived_at is null and (published_at is null or published_at <= now()))
+  or private.can_manage_group(group_slug)
+  or private.is_church_admin()
+);
+
+drop policy if exists notices_read_published on public.church_notices;
+create policy notices_read_published on public.church_notices
+for select to anon, authenticated
+using (
+  (published = true and archived_at is null
+   and (published_at is null or published_at <= now())
+   and (expires_at is null or expires_at > now()))
+  or private.is_church_admin()
+);
+
+drop policy if exists resources_read_published on public.faith_resources;
+create policy resources_read_published on public.faith_resources
+for select to anon, authenticated
+using (
+  (published = true and archived_at is null
+   and (published_at is null or published_at <= now())
+   and (expires_at is null or expires_at > now()))
+  or private.is_church_admin()
+);
