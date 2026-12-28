@@ -47,16 +47,16 @@ export default function JumuiyaDirectory(){
    const rows=records.filter(row=>row.church_zones?.code===zone.code);
    const known=zone.communities.map(community=>{
     const match=rows.find(row=>row.code===community.code);
-    return {name:match?.name||community.name,code:community.code,meetingPlace:match?.meeting_place||"",meetingSchedule:match?.meeting_schedule||"",verified:Boolean(match)};
+    return {id:match?.id||"",name:match?.name||community.name,code:community.code,meetingPlace:match?.meeting_place||"",meetingSchedule:match?.meeting_schedule||"",verified:Boolean(match)};
    });
    const additional=rows.filter(row=>!zone.communities.some(community=>community.code===row.code))
-    .map(row=>({name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}));
+    .map(row=>({id:row.id,name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}));
    return {...zone,name:rows[0]?.church_zones?.name||zone.name,items:[...known,...additional]};
   });
   const extraZones=Array.from(new Map(records.filter(row=>row.church_zones?.code&&!officialZones.some(zone=>zone.code===row.church_zones.code))
    .map(row=>[row.church_zones!.code,row.church_zones!] as const)).values()).map(zone=>({
     name:zone.name,code:zone.code,communities:[],items:records.filter(row=>row.church_zones?.code===zone.code)
-     .map(row=>({name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}))
+     .map(row=>({id:row.id,name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}))
    }));
   return [...official,...extraZones];
  },[records]);
@@ -120,7 +120,7 @@ export default function JumuiyaDirectory(){
      <ul className={styles.jumuiyaList}>
       {zone.items.map(item=><li key={item.name}>
        <span className={styles.jumuiyaDot}>✦</span>
-       <span className={styles.jumuiyaCommunityName}>{item.name}
+       <span className={styles.jumuiyaCommunityName}>{item.id?<a className={styles.jumuiyaCommunityLink} href={"/community?jumuia="+encodeURIComponent(item.id)}>{item.name}</a>:item.name}
         {(item.meetingPlace||item.meetingSchedule)&&<small>{[item.meetingPlace,item.meetingSchedule].filter(Boolean).join(" · ")}</small>}
        </span>
        {item.verified&&<span className={styles.jumuiyaVerified} title="Published in the verified parish directory" aria-label="Verified community">✓</span>}
