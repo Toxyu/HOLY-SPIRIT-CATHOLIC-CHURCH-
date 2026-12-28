@@ -13,10 +13,10 @@ type DirectoryRow={
 };
 
 const officialZones=[
- {name:"Mount Olive",code:"MOUNT-OLIVE",communities:["St Anthony","St Rita","St Agatha","St Dominic Savio"]},
- {name:"Mount Tabor",code:"MOUNT-TABOR",communities:["St Teresia of Avilla","St Don Bosco","Charles Lwanga","St Joseph Mukasa"]},
- {name:"Mount Nebo",code:"MOUNT-NEBO",communities:["St Fransisco","St Lucia","St Jacinta"]},
- {name:"Mount Moriah",code:"MOUNT-MORIAH",communities:["St James","St Camillus","Archangel Raphael"]},
+ {name:"Mount Olive",code:"MOUNT-OLIVE",communities:[{name:"St Anthony",code:"MO-ANTHONY"},{name:"St Rita",code:"MO-RITA"},{name:"St Agatha",code:"MO-AGATHA"},{name:"St Dominic Savio",code:"MO-DOMINIC-SAVIO"}]},
+ {name:"Mount Tabor",code:"MOUNT-TABOR",communities:[{name:"St Teresia of Avilla",code:"MT-TERESIA-AVILLA"},{name:"St Don Bosco",code:"MT-DON-BOSCO"},{name:"Charles Lwanga",code:"MT-CHARLES-LWANGA"},{name:"St Joseph Mukasa",code:"MT-JOSEPH-MUKASA"}]},
+ {name:"Mount Nebo",code:"MOUNT-NEBO",communities:[{name:"St Fransisco",code:"MN-FRANSISCO"},{name:"St Lucia",code:"MN-LUCIA"},{name:"St Jacinta",code:"MN-JACINTA"}]},
+ {name:"Mount Moriah",code:"MOUNT-MORIAH",communities:[{name:"St James",code:"MM-JAMES"},{name:"St Camillus",code:"MM-CAMILLUS"},{name:"Archangel Raphael",code:"MM-ARCHANGEL-RAPHAEL"}]},
 ];
 
 const normalize=(value:string)=>value.trim().toLocaleLowerCase().replace(/\s+/g," ");
@@ -42,16 +42,24 @@ export default function JumuiyaDirectory(){
   return()=>{active=false};
  },[]);
 
- const zones=useMemo(()=>officialZones.map(zone=>{
-  const rows=records.filter(row=>normalize(row.church_zones?.name||"")===normalize(zone.name));
-  const known=zone.communities.map(name=>{
-   const match=rows.find(row=>normalize(row.name)===normalize(name));
-   return {name,code:match?.code||"",meetingPlace:match?.meeting_place||"",meetingSchedule:match?.meeting_schedule||"",verified:Boolean(match)};
+ const zones=useMemo(()=>{
+  const official=officialZones.map(zone=>{
+   const rows=records.filter(row=>row.church_zones?.code===zone.code);
+   const known=zone.communities.map(community=>{
+    const match=rows.find(row=>row.code===community.code);
+    return {name:match?.name||community.name,code:community.code,meetingPlace:match?.meeting_place||"",meetingSchedule:match?.meeting_schedule||"",verified:Boolean(match)};
+   });
+   const additional=rows.filter(row=>!zone.communities.some(community=>community.code===row.code))
+    .map(row=>({name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}));
+   return {...zone,name:rows[0]?.church_zones?.name||zone.name,items:[...known,...additional]};
   });
-  const additional=rows.filter(row=>!zone.communities.some(name=>normalize(name)===normalize(row.name)))
-   .map(row=>({name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}));
-  return {...zone,items:[...known,...additional]};
- }),[records]);
+  const extraZones=Array.from(new Map(records.filter(row=>row.church_zones?.code&&!officialZones.some(zone=>zone.code===row.church_zones.code))
+   .map(row=>[row.church_zones.code,row.church_zones])).values()).map(zone=>({
+    name:zone.name,code:zone.code,communities:[],items:records.filter(row=>row.church_zones?.code===zone.code)
+     .map(row=>({name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}))
+   }));
+  return [...official,...extraZones];
+ },[records]);
 
  const visibleZones=useMemo(()=>zones.map(zone=>({
   ...zone,
@@ -95,7 +103,7 @@ export default function JumuiyaDirectory(){
     <label className={styles.jumuiyaSearch}><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search a Jumuiya or zone…" aria-label="Search Jumuiya and zones"/></label>
     <div className={styles.jumuiyaFilters} aria-label="Filter by parish zone">
      <button type="button" aria-pressed={activeZone==="all"} className={activeZone==="all"?styles.jumuiyaActive:""} onClick={()=>setActiveZone("all")}>All zones</button>
-     {officialZones.map(zone=><button type="button" key={zone.code} aria-pressed={activeZone===zone.code} className={activeZone===zone.code?styles.jumuiyaActive:""} onClick={()=>setActiveZone(zone.code)}>{zone.name}</button>)}
+     {zones.map(zone=><button type="button" key={zone.code} aria-pressed={activeZone===zone.code} className={activeZone===zone.code?styles.jumuiyaActive:""} onClick={()=>setActiveZone(zone.code)}>{zone.name}</button>)}
     </div>
     <p className={styles.jumuiyaResult} aria-live="polite">{totalVisible} {totalVisible===1?"community":"communities"} shown across {visibleZones.length} {visibleZones.length===1?"zone":"zones"}.</p>
    </div>
@@ -104,8 +112,8 @@ export default function JumuiyaDirectory(){
    {loading&&<p className={styles.notice} role="status">Connecting to the verified parish directory…</p>}
 
    {visibleZones.length>0?<div className={styles.jumuiyaGrid}>
-    {visibleZones.map(zone=><article className={styles.jumuiyaCard} key={zone.code}>
-     <div className={styles.jumuiyaCardTop}><span className={styles.jumuiyaCross}>✝</span><span className={styles.jumuiyaIndex}>ZONE 0{officialZones.findIndex(item=>item.code===zone.code)+1}</span></div>
+    {visibleZones.map(zone=>{const position=officialZones.findIndex(item=>item.code===zone.code);return <article className={styles.jumuiyaCard} key={zone.code}>
+     <div className={styles.jumuiyaCardTop}><span className={styles.jumuiyaCross}>✝</span><span className={styles.jumuiyaIndex}>{position>=0?"ZONE 0"+(position+1):"ADDED ZONE"}</span></div>
      <span className={styles.label}>PARISH ZONE</span>
      <h3>{zone.name}</h3>
      <p className={styles.jumuiyaCount}>{zone.items.length} Small Christian {zone.items.length===1?"Community":"Communities"}</p>
@@ -119,7 +127,7 @@ export default function JumuiyaDirectory(){
       </li>)}
      </ul>
      <a className={styles.jumuiyaCardLink} href="/community">Connect with this zone <span aria-hidden="true">↗</span></a>
-    </article>)}
+    </article>})}
    </div>:<div className={styles.panel}><h3>No matching Jumuiya found.</h3><p>Try another community name or choose a different zone.</p><button className={styles.select} type="button" onClick={()=>{setQuery("");setActiveZone("all")}}>Clear search</button></div>}
 
    <div className={styles.jumuiyaJoin}>
