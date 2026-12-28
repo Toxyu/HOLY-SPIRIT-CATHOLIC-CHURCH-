@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./youth.module.css";
-import { kenyaDateParts, kenyaDateKey, kenyaMonthRange, internationalObservances, type CalendarMarker } from "@/lib/church-calendar";
+import { kenyaDateParts, kenyaDateKey, internationalObservances, type CalendarMarker } from "@/lib/church-calendar";
 
 type Tab = "discover" | "calendar" | "upcoming" | "updates" | "past" | "voices";
 type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;ends_at:string|null;created_at:string;published_at:string|null;venue:string;group_slug:string|null;lifecycle_status:"upcoming"|"current"|"past"};
@@ -35,9 +35,9 @@ export default function YouthPage() {
   const [eventsLoading,setEventsLoading]=useState(true);
   const [eventsError,setEventsError]=useState("");
   const [updates,setUpdates]=useState<YouthNotice[]>([]);
-  const [clock,setClock]=useState(()=>new Date()); const [holidays,setHolidays]=useState<CalendarMarker[]>([]); const [holidayError,setHolidayError]=useState("");
+  const [clock,setClock]=useState(()=>new Date()); const [serverOffset,setServerOffset]=useState(0); const [holidays,setHolidays]=useState<CalendarMarker[]>([]); const [holidayError,setHolidayError]=useState("");
   const today=kenyaDateParts(clock); const month=useMemo(()=>new Date(Date.UTC(today.year,today.month-1+monthOffset,1)),[today.year,today.month,monthOffset]); const year=month.getUTCFullYear(),monthNumber=month.getUTCMonth()+1; const days=new Date(Date.UTC(year,monthNumber,0)).getUTCDate(); const start=(new Date(Date.UTC(year,monthNumber-1,1)).getUTCDay()+6)%7; const monthLabel=new Intl.DateTimeFormat("en-KE",{month:"long",year:"numeric",timeZone:"Africa/Nairobi"}).format(month); const monthKey=String(monthNumber).padStart(2,"0"); const todayKey=`${today.year}-${String(today.month).padStart(2,"0")}-${String(today.day).padStart(2,"0")}`; const selectedKey=selectedDate===null?"":`${year}-${monthKey}-${String(selectedDate).padStart(2,"0")}`; const observances=useMemo(()=>internationalObservances(year),[year]); const nowLabel=new Intl.DateTimeFormat("en-KE",{timeZone:"Africa/Nairobi",dateStyle:"full",timeStyle:"medium"}).format(clock);
-  useEffect(()=>{const timer=window.setInterval(()=>setClock(new Date()),1000);return()=>window.clearInterval(timer)},[]);
+  useEffect(()=>{let active=true;const sync=async()=>{const sent=Date.now();try{const response=await fetch("/api/time",{cache:"no-store"});if(!response.ok)throw new Error("Clock sync failed");const data=await response.json();const received=Date.now();const serverTime=Date.parse(data.now);if(!Number.isFinite(serverTime))throw new Error("Invalid server time");if(active){setServerOffset(serverTime-(sent+received)/2);setClock(new Date(serverTime));}}catch{if(active)setClock(new Date(Date.now()+serverOffset));}};void sync();const timer=window.setInterval(()=>setClock(new Date(Date.now()+serverOffset)),1000);return()=>{active=false;window.clearInterval(timer)}},[serverOffset]);
   useEffect(()=>{let active=true;fetch("/api/calendar/holidays?year="+year,{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Holiday feed unavailable");return r.json()}).then(rows=>{if(active)setHolidays(Array.isArray(rows)?rows:[])}).catch(()=>{if(active){setHolidays([]);setHolidayError("Kenya public holiday dates are temporarily unavailable.")}});return()=>{active=false}},[year]);
   useEffect(()=>{let active=true;
     fetch("/api/events?group=youth&status=all",{cache:"no-store"})
