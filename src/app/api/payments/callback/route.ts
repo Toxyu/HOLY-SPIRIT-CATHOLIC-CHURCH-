@@ -40,12 +40,21 @@ export async function POST(request:NextRequest){
 
   const meta=cb?.CallbackMetadata?.Item||[];
   const value=(name:string)=>meta.find(item=>item.Name===name)?.Value;
+  // Standard Daraja STK callbacks usually omit the account-holder name. Preserve it only if the provider actually supplies it.
+  const providerNameValue=value("MpesaName")??value("PayerName")??value("CustomerName");
+  const providerPayerName=typeof providerNameValue==="string"?providerNameValue.trim().slice(0,120):"";
   const receipt=value("MpesaReceiptNumber");
   const amount=Number(value("Amount"));
   const phone=String(value("PhoneNumber")??"");
   if(verifiedCode==="0"&&callbackCode==="0"){
    const matches=Number.isFinite(amount)&&amount===Number(tx.amount_kes)&&phone===tx.phone&&typeof receipt==="string"&&/^[A-Z0-9]{8,20}$/i.test(receipt);
    if(!matches)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
+   if(providerPayerName.length>=3){
+    await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+tx.id),{
+     method:"PATCH",headers:{...headers,"Content-Type":"application/json",Prefer:"return=minimal"},
+     body:JSON.stringify({provider_payer_name:providerPayerName}),cache:"no-store"
+    });
+   }
    await fetch(supabaseUrl("/rest/v1/rpc/finalize_mpesa_payment"),{
     method:"POST",headers:{...headers,"Content-Type":"application/json"},
     body:JSON.stringify({p_transaction_id:tx.id,p_receipt:receipt,p_callback_payload:body}),
