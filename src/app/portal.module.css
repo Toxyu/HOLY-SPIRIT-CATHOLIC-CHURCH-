@@ -157,3 +157,44 @@
 :global(html[data-church-theme="midnight"]) .calendarEvent{background:#1b2b3b;border-color:#526274}
 @media(max-width:620px){.calendarHeader{align-items:flex-start}.calendarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.parishCalendar .calGrid{gap:3px}.parishCalendar .calGrid>button{min-height:58px;padding:6px 1px;font-size:10px}.parishCalendar .calGrid>button .eventCount{font-size:8px}.calendarEvent{grid-template-columns:44px 1fr;gap:10px;padding:10px}.eventDateBadge{width:42px;height:48px}.eventMain h5{font-size:14px}.calendarDayTitle h4{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.calendarNav button{transition:none}}
+
+
+/* Jumuiya directory — responsive parish-zone and community discovery. */
+.jumuiyaOverview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:64px}
+.jumuiyaOverview>div{display:flex;flex-direction:column;gap:7px;padding:22px 24px;background:#17382a;color:#f2e5c7;border:1px solid rgba(190,155,91,.38)}
+.jumuiyaOverview strong{font:500 36px Cinzel,Georgia,serif;color:#e4c47d}
+.jumuiyaOverview span:last-child{font:11px Arial,sans-serif;color:#d5c9ae}
+.jumuiyaTools{padding:22px;background:rgba(255,251,238,.7);border:1px solid rgba(127,98,52,.24);margin:0 0 22px}
+.jumuiyaSearch{display:flex;align-items:center;gap:12px;max-width:520px;padding:0 15px;background:#fffdf7;border:1px solid #d6c9ad;color:#97723c}
+.jumuiyaSearch>span{font:24px Georgia,serif}
+.jumuiyaSearch input{width:100%;padding:14px 0;border:0;outline:0;background:transparent;color:#302b21;font:14px Arial,sans-serif}
+.jumuiyaFilters{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.jumuiyaFilters button{border:1px solid #d7c9a9;background:#f8f0df;color:#4c473a;padding:10px 13px;cursor:pointer;font:11px Arial,sans-serif}
+.jumuiyaFilters button:hover,.jumuiyaFilters .jumuiyaActive{background:#18382a;color:#f2d38a;border-color:#18382a}
+.jumuiyaResult{margin:14px 0 0;color:#776d59;font:11px Arial,sans-serif}
+.jumuiyaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.jumuiyaCard{display:flex;flex-direction:column;min-width:0;padding:28px;background:rgba(255,251,238,.9);border:1px solid rgba(127,98,52,.3);box-shadow:0 14px 36px rgba(50,39,20,.07)}
+.jumuiyaCardTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.jumuiyaCross{display:grid;place-items:center;width:46px;height:46px;border:1px solid #c6a15b;border-radius:50%;color:#9a753d;font-size:24px}
+.jumuiyaIndex{font:700 9px Arial,sans-serif;letter-spacing:.15em;color:#a4854e}
+.jumuiyaCard h3{margin:8px 0 4px;color:#18382a;font:500 clamp(22px,2.4vw,29px) Cinzel,Georgia,serif}
+.jumuiyaCount{margin:0 0 17px;color:#8b744b;font:11px Arial,sans-serif}
+.jumuiyaList{list-style:none;padding:0;margin:0 0 20px;border-top:1px solid #e7dcc5}
+.jumuiyaList li{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #e7dcc5}
+.jumuiyaDot{padding-top:1px;color:#a47e3e;font-size:12px}
+.jumuiyaCommunityName{flex:1;color:#38352c;font:13px/1.45 Arial,sans-serif}
+.jumuiyaCommunityName small{display:block;margin-top:4px;color:#887d68;font:10px/1.5 Arial,sans-serif}
+.jumuiyaVerified{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#e1eadf;color:#245c3c;font:700 11px Arial,sans-serif}
+.jumuiyaCardLink{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:15px;border-top:1px solid #e7dcc5;color:#866532;text-decoration:none;font:700 10px Arial,sans-serif;letter-spacing:.04em}
+.jumuiyaCardLink:hover,.jumuiyaAdminLink:hover{text-decoration:underline}
+.jumuiyaJoin{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center;margin-top:32px;padding:34px;background:#17382a;color:#f2e5c7}
+.jumuiyaJoin h2{max-width:620px;margin:10px 0;color:#f4e7ca;font:500 clamp(25px,3vw,36px) Cinzel,Georgia,serif}
+.jumuiyaJoin p{max-width:640px;color:#d9cfb9;font:13px/1.7 Arial,sans-serif}
+.jumuiyaActions{display:flex;flex-direction:column;align-items:flex-start;gap:17px}
+.jumuiyaActions .primaryLink{background:#e0c17d;color:#19382a}
+.jumuiyaAdminLink{color:#e8d6a8;font:11px Arial,sans-serif;text-decoration:none}
+.jumuiyaNote{display:flex;align-items:center;gap:18px;max-width:780px;margin:38px auto 0;padding:22px 25px;border:1px solid rgba(127,98,52,.22);color:#74664e}
+.jumuiyaNote>span{color:#a27a3d;font-size:26px}
+.jumuiyaNote p{margin:0;font:italic 15px/1.7 Georgia,serif}
+@media(max-width:760px){.jumuiyaOverview{grid-template-columns:1fr 1fr;margin-bottom:46px}.jumuiyaOverview>div:last-child{grid-column:1/-1}.jumuiyaGrid{grid-template-columns:1fr}.jumuiyaJoin{grid-template-columns:1fr;padding:27px}.jumuiyaCard{padding:24px}}
+@media(max-width:430px){.jumuiyaOverview{grid-template-columns:1fr 1fr;gap:8px}.jumuiyaOverview>div{padding:17px}.jumuiyaOverview strong{font-size:30px}.jumuiyaTools{padding:16px}.jumuiyaFilters button{flex:1 1 auto}.jumuiyaNote{align-items:flex-start;padding:18px}}
