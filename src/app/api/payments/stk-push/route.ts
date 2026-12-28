@@ -54,9 +54,10 @@ export async function POST(request:NextRequest){
    const stk=await initiateStk({phone,amount,accountReference:reference,transactionDesc:description});
    await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+transaction.id),{method:"PATCH",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({merchant_request_id:stk.MerchantRequestID,checkout_request_id:stk.CheckoutRequestID,status:"pending"}),cache:"no-store"});
    return NextResponse.json({status:"pending",message:stk.CustomerMessage||"STK Push sent. Enter your M-Pesa PIN on your phone to complete payment.",transaction_id:transaction.id},{status:202,headers:{"Cache-Control":"no-store"}});
-  }catch{
-   await fetch(supabaseUrl("/rest/v1/rpc/fail_mpesa_payment"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json"}),body:JSON.stringify({p_transaction_id:transaction.id,p_result_code:"STK_INIT_FAILED",p_result_description:"STK request could not be initiated",p_callback_payload:null}),cache:"no-store"}).catch(()=>undefined);
-   return NextResponse.json({error:"Safaricom could not initiate the STK prompt. No payment was confirmed; please retry."},{status:502});
+  }catch(error){
+   const reason=error instanceof Error?error.message:"Safaricom could not initiate the STK request";
+   await fetch(supabaseUrl("/rest/v1/rpc/fail_mpesa_payment"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json"}),body:JSON.stringify({p_transaction_id:transaction.id,p_result_code:"STK_INIT_FAILED",p_result_description:reason.slice(0,250),p_callback_payload:null}),cache:"no-store"}).catch(()=>undefined);
+   return NextResponse.json({error:"Safaricom did not accept the STK request: "+reason.slice(0,180)+". No payment was confirmed; you may retry."},{status:502,headers:{"Cache-Control":"no-store"}});
   }
  }catch{return NextResponse.json({error:"Unable to start the payment. Please try again."},{status:400});}
 }
