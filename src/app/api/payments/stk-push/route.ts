@@ -19,8 +19,8 @@ export async function POST(request:NextRequest){
   const profileRows=profileRes.ok?await profileRes.json() as Array<{display_name?:string;login_id?:string}>:[];
   const profile=profileRows[0];
   const profileName=(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Church member").trim().slice(0,120);
-  const payerName=typeof body.full_name==="string"?body.full_name.trim().replace(/\\s+/g," ").slice(0,120):"";
-  const mpesaAccountName=typeof body.mpesa_account_name==="string"?body.mpesa_account_name.trim().replace(/\\s+/g," ").slice(0,120):"";
+  const payerName=typeof body.full_name==="string"?body.full_name.trim().replace(/\s+/g," ").slice(0,120):"";
+  const mpesaAccountName=typeof body.mpesa_account_name==="string"?body.mpesa_account_name.trim().replace(/\s+/g," ").slice(0,120):"";
   if(payerName.length<3)return NextResponse.json({error:"Enter the full name of the person making this payment."},{status:400});
   if(mpesaAccountName.length>0&&mpesaAccountName.length<3)return NextResponse.json({error:"Enter the complete M-Pesa account name or leave it blank."},{status:400});
   const loginId=profile?.login_id||("HSC-"+user.id.replace(/-/g,"").slice(0,10).toUpperCase());
