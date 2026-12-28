@@ -19,8 +19,17 @@ export async function POST(request:NextRequest){
   if(!tx||["failed","cancelled"].includes(tx.status))return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
 
   // Never trust the public callback alone: query Daraja and match both provider IDs.
-  let verified:Record<string,unknown>;
-  try{verified=await queryStk(checkout);}catch{return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});}
+  let verified:Record<string,unknown>|null=null;
+  // Safaricom can make the callback visible slightly before the query endpoint
+  // has the final result. Retry briefly rather than silently losing the callback.
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const result=await queryStk(checkout);
+    if(result.CheckoutRequestID===checkout&&result.ResultCode!==undefined){verified=result;break;}
+   }catch{}
+   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+  }
+  if(!verified)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
   const verifiedCode=String(verified.ResultCode??"");
   const callbackCode=String(cb?.ResultCode??"");
   const identityMatches=Boolean(tx.merchant_request_id)
