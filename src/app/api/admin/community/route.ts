@@ -43,6 +43,9 @@ export async function POST(request:NextRequest){
   }else if(action==="create_jumuia"){
    const name=String(body.name||"").trim(),code=String(body.code||"").trim().toUpperCase(),zoneId=String(body.zone_id||"");
    if(!zoneId||name.length<2||name.length>120||!/^[A-Z0-9-]{2,32}$/.test(code))return NextResponse.json({error:"Select a zone and enter a Jumuia name and unique code."},{status:400});
+   const zoneCheck=await fetch(ctx.url+"/rest/v1/church_zones?select=id,status&id=eq."+encodeURIComponent(zoneId)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
+   const zoneRows=zoneCheck.ok?await zoneCheck.json() as Array<{id:string;status:string}>:[];
+   if(zoneRows[0]?.status!=="verified")return NextResponse.json({error:"A Jumuia can only be registered under a verified zone."},{status:409});
    url+="jumuia_communities";payload={zone_id:zoneId,name,code,meeting_place:String(body.meeting_place||"").slice(0,180),meeting_schedule:String(body.meeting_schedule||"").slice(0,180),notes:String(body.notes||"").slice(0,1000),created_by:ctx.userId,status:"pending"};
   }else if(action==="verify_zone"||action==="verify_jumuia"){
    const id=String(body.id||"");if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid record."},{status:400});
