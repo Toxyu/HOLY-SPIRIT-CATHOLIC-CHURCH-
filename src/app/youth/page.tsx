@@ -17,12 +17,12 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
 ];
 
 const pathways = [
-  { icon: "♫", name: "Music & worship", text: "Choir, praise, instruments and liturgical service.", tone: "violet" },
-  { icon: "⚽", name: "Sports & wellness", text: "Team spirit, healthy living and friendly competition.", tone: "lime" },
-  { icon: "✧", name: "Faith & formation", text: "Prayer, scripture, reflection and growing together.", tone: "orange" },
-  { icon: "♡", name: "Outreach & service", text: "Community visits, volunteering and acts of kindness.", tone: "blue" },
-  { icon: "✳", name: "Talent & creativity", text: "Art, media, technology, drama and creative expression.", tone: "pink" },
-  { icon: "◎", name: "Leadership & life skills", text: "Mentorship, teamwork, confidence and practical skills.", tone: "yellow" },
+  { icon: "♫", name: "Music & worship", slug: "music-worship", text: "Choir, praise, instruments and liturgical service.", tone: "violet" },
+  { icon: "⚽", name: "Sports & wellness", slug: "sports-wellness", text: "Team spirit, healthy living and friendly competition.", tone: "lime" },
+  { icon: "✧", name: "Faith & formation", slug: "faith-formation", text: "Prayer, scripture, reflection and growing together.", tone: "orange" },
+  { icon: "♡", name: "Outreach & service", slug: "outreach-service", text: "Community visits, volunteering and acts of kindness.", tone: "blue" },
+  { icon: "✳", name: "Talent & creativity", slug: "talent-creativity", text: "Art, media, technology, drama and creative expression.", tone: "pink" },
+  { icon: "◎", name: "Leadership & life skills", slug: "leadership-life-skills", text: "Mentorship, teamwork, confidence and practical skills.", tone: "yellow" },
 ];
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -110,7 +110,7 @@ export default function YouthPage() {
         {tab === "voices" && <div className={styles.voicesPanel} role="tabpanel"><div className={styles.voiceHeading}><div><p className={styles.cardEyebrow}>LISTEN · SHARE · ENCOURAGE</p><h3>Community <em>voices.</em></h3></div><span className={styles.moderated}>✦ MODERATED SPACE</span></div><div className={styles.voiceEmpty}><span>“</span><h4>Your voice can encourage someone.</h4><p>Reflections, feedback and activity comments will be welcome here. To protect members—especially young people—comments will require a verified account and moderator approval before appearing publicly.</p><span className={styles.statusPill}>Commenting opens after secure member access is enabled</span></div></div>}
       </section>
 
-      <section className={styles.pathways} id="pathways"><div className={styles.pathwayHeader}><p className={styles.eyebrow}>BRING WHAT YOU LOVE</p><h2>Find your <em>people.</em></h2><p>Different gifts. Shared purpose. Explore the areas where young people can learn, serve and grow.</p></div><div className={styles.pathwayGrid}>{pathways.map((item,index)=><article className={styles.pathwayCard} key={item.name}><span className={styles.pathwayNumber}>0{index+1}</span><span className={styles.pathwayIcon} data-tone={item.tone}>{item.icon}</span><h3>{item.name}</h3><p>{item.text}</p><span className={styles.cardArrow}>↗</span></article>)}</div></section>
+      <section className={styles.pathways} id="pathways"><div className={styles.pathwayHeader}><p className={styles.eyebrow}>BRING WHAT YOU LOVE</p><h2>Find your <em>people.</em></h2><p>Different gifts. Shared purpose. Explore the areas where young people can learn, serve and grow.</p></div><div className={styles.pathwayGrid}>{pathways.map((item,index)=><a className={styles.pathwayCard} key={item.name} href={"/youth/pathways/"+item.slug} aria-label={"Open "+item.name+" resources and activities"}><span className={styles.pathwayNumber}>0{index+1}</span><span className={styles.pathwayIcon} data-tone={item.tone}>{item.icon}</span><h3>{item.name}</h3><p>{item.text}</p><span className={styles.cardArrow}>↗</span></a>)}</div></section>
 
       <section className={styles.safeguarding}><div className={styles.safeIcon}>♡</div><div><p className={styles.eyebrow}>A COMMUNITY THAT CARES</p><h2>Belonging should always feel <em>safe.</em></h2><p>Youth activities and media must follow church-approved safeguarding practices. Private youth information stays restricted; guardian consent and approved adult coordination are required wherever applicable.</p></div><a href="/#contact">Ask the church team ↗</a></section>
       <footer className={styles.footer}><a className={styles.brand} href="/"><span className={styles.brandMark}>✦</span><span><b>HOLY SPIRIT</b><small>CATHOLIC CHURCH · RUAI</small></span></a><p>Faith with fire. Purpose with people.</p><span>Holy Spirit Catholic Church · Outstation community</span></footer>
