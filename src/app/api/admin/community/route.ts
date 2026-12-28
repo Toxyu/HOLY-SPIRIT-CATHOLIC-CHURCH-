@@ -65,11 +65,14 @@ export async function POST(request:NextRequest){
    const j=await fetch(ctx.url+"/rest/v1/jumuia_communities?select=id,status,zone_id&id=eq."+encodeURIComponent(jumuiaId)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
    const js=j.ok?await j.json() as Array<{id:string;status:string;zone_id:string}>:[];
    if(js[0]?.status!=="verified")return NextResponse.json({error:"Families can only be created inside a verified Jumuia."},{status:409});
+   const zone=await fetch(ctx.url+"/rest/v1/church_zones?select=id,status&id=eq."+encodeURIComponent(js[0].zone_id)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
+   const zoneRows=zone.ok?await zone.json() as Array<{id:string;status:string}>:[];
+   if(zoneRows[0]?.status!=="verified")return NextResponse.json({error:"The parent zone must remain verified before adding families."},{status:409});
    url+="church_families";payload={jumuia_id:jumuiaId,family_name:familyName,created_by:ctx.userId,status:"active"};
   }else if(action==="assign_member"){
    const userId=String(body.user_id||""),jumuiaId=String(body.jumuia_id||""),familyId=body.family_id?String(body.family_id):null,role=String(body.role||"member");
    if(!/^[0-9a-f-]{36}$/i.test(userId)||!/^[0-9a-f-]{36}$/i.test(jumuiaId)|| (familyId&&!/^[0-9a-f-]{36}$/i.test(familyId)))return NextResponse.json({error:"Select a valid member and community."},{status:400});
-   const r=await fetch(ctx.url+"/rest/v1/rpc/admin_assign_community_member",{method:"POST",headers:ctx.headers,body:JSON.stringify({p_user_id:userId,p_jumuia_id:jumuiaId,p_family_id:familyId,p_role:role}),cache:"no-store"});
+   const r=await fetch(ctx.url+"/rest/v1/rpc/admin_assign_community_member",{method:"POST",headers:{...ctx.headers,"Content-Type":"application/json"},body:JSON.stringify({p_user_id:userId,p_jumuia_id:jumuiaId,p_family_id:familyId,p_role:role}),cache:"no-store"});
    if(!r.ok)return NextResponse.json({error:"Assignment failed. Verify the Jumuia, family and administrator permissions."},{status:403});
    return NextResponse.json({success:true,assignment_id:await r.json()},{status:201});
   }else return NextResponse.json({error:"Unsupported community administration action."},{status:400});
