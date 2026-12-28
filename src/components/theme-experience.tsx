@@ -39,11 +39,14 @@ export function ThemeExperience({ children }: { children: React.ReactNode }) {
       // If storage is unavailable, preserve the welcome for this document only.
       shouldShowWelcome = true;
     }
-    if (!shouldShowWelcome) return;
-    setShowWelcome(true);
+    if (shouldShowWelcome) setShowWelcome(true);
+  }, []);
+
+  useEffect(() => {
+    if (!showWelcome) return;
     const timer = window.setTimeout(() => setShowWelcome(false), 5600);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [showWelcome]);
 
   function choose(next: ThemeId) {
     setTheme(next);
