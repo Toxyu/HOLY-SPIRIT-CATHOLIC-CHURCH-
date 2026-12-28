@@ -29,7 +29,7 @@ export async function POST(request:NextRequest){
    const assignments=await assignmentRes.json() as Array<{jumuia_id:string;family_id:string|null}>;
    const assignment=assignments[0];
    if(assignment?.jumuia_id){
-    const jRes=await fetch(base+"/rest/v1/jumuia_communities?select=id,name,zone_id& id=eq."+encodeURIComponent(assignment.jumuia_id)+"&status=eq.verified&limit=1",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
+    const jRes=await fetch(base+"/rest/v1/jumuia_communities?select=id,name,zone_id&id=eq."+encodeURIComponent(assignment.jumuia_id)+"&status=eq.verified&limit=1",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
     const jRows=jRes.ok?await jRes.json() as Array<{id:string;name:string;zone_id:string}>:[];
     const j=jRows[0];
     if(j){
