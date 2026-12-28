@@ -9,6 +9,8 @@ export async function GET(request:NextRequest){
   if(!["cwa","cma","mym","ysc","youth"].includes(group))return NextResponse.json({error:"Invalid notice group."},{status:400});
   query.set("group_slug",`eq.${group}`);
  }
+ const category=request.nextUrl.searchParams.get("category");
+ if(category){if(category.length>80||/[\\[\\](),]/.test(category))return NextResponse.json({error:"Invalid notice category."},{status:400});query.set("category",`eq.${category}`);}
  try{
   const response=await fetch(`${url.replace(/\/$/,"")}/rest/v1/church_notices?${query}`,{headers:{apikey:key},cache:"no-store"});
   if(!response.ok)return NextResponse.json({error:"Unable to load published notices."},{status:502});
