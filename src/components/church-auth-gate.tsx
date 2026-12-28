@@ -46,7 +46,10 @@ export function ChurchAuthGateProvider({ children }: { children: ReactNode }) {
       const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
       if (!anchor) return;
       const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin || !(url.pathname === "/account" || url.pathname.startsWith("/account/"))) return;
+      const privateAccount = url.pathname === "/account" || url.pathname.startsWith("/account/");
+      const privateResource = url.pathname.startsWith("/api/resources/") && url.pathname.endsWith("/download");
+      const privateReceipt = url.pathname.startsWith("/api/account/receipts/");
+      if (url.origin !== window.location.origin || !(privateAccount || privateResource || privateReceipt)) return;
       event.preventDefault();
       const destination = url.pathname + url.search + url.hash;
       fetch("/api/auth/session", { cache: "no-store" })
@@ -131,12 +134,12 @@ export function ChurchAuthGateProvider({ children }: { children: ReactNode }) {
             <form className="church-auth-form" onSubmit={submit}>
               {mode === "signup" && <>
                 <label htmlFor="church-auth-name">Full name</label>
-                <input id="church-auth-name" value={name} onChange={event => setName(event.target.value)} autoComplete="name" minLength={2} maxLength={100} required />
+                <input id="church-auth-name" autoFocus={mode === "signup"} value={name} onChange={event => setName(event.target.value)} autoComplete="name" minLength={2} maxLength={100} required />
                 <label htmlFor="church-auth-phone">Phone number (optional)</label>
                 <input id="church-auth-phone" value={phone} onChange={event => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" />
               </>}
               <label htmlFor="church-auth-email">Email address</label>
-              <input id="church-auth-email" type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required />
+              <input id="church-auth-email" type="email" autoFocus={mode === "login"} value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required />
               <label htmlFor="church-auth-password">Password</label>
               <div className="church-auth-password"><input id="church-auth-password" type={showPassword ? "text" : "password"} value={password} onChange={event => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "signup" ? 12 : 1} maxLength={128} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></div>
               {mode === "signup" && <>
