@@ -12,5 +12,20 @@
     "lifestyle",
     "education",
     "social"
+  ],
+  "shortcuts": [
+    {
+      "name": "USSD mobile access",
+      "short_name": "USSD",
+      "description": "View the *8445# church service menu and activation status.",
+      "url": "/ussd",
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
   ]
 }
