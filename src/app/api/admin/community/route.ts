@@ -49,6 +49,15 @@ export async function POST(request:NextRequest){
    const zoneRows=zoneCheck.ok?await zoneCheck.json() as Array<{id:string;status:string}>:[];
    if(zoneRows[0]?.status!=="verified")return NextResponse.json({error:"A Jumuia can only be registered under a verified zone."},{status:409});
    url+="jumuia_communities";payload={zone_id:zoneId,name,code,meeting_place:String(body.meeting_place||"").slice(0,180),meeting_schedule:String(body.meeting_schedule||"").slice(0,180),notes:String(body.notes||"").slice(0,1000),created_by:ctx.userId,status:"pending"};
+  }else if(action==="update_zone"){
+   const id=String(body.id||""),name=String(body.name||"").trim(),code=String(body.code||"").trim().toUpperCase();
+   if(!/^[0-9a-f-]{36}$/i.test(id)||name.length<2||name.length>100||!/^[A-Z0-9-]{2,24}$/.test(code))return NextResponse.json({error:"Enter a valid zone name and code."},{status:400});
+   url+="church_zones?id=eq."+encodeURIComponent(id);method="PATCH";payload={name,code,updated_at:new Date().toISOString()};
+  }else if(action==="update_jumuia"){
+   const id=String(body.id||""),name=String(body.name||"").trim(),code=String(body.code||"").trim().toUpperCase();
+   const meetingPlace=String(body.meeting_place||"").trim(),meetingSchedule=String(body.meeting_schedule||"").trim();
+   if(!/^[0-9a-f-]{36}$/i.test(id)||name.length<2||name.length>120||!/^[A-Z0-9-]{2,32}$/.test(code)||meetingPlace.length>180||meetingSchedule.length>180)return NextResponse.json({error:"Enter valid Jumuiya details."},{status:400});
+   url+="jumuia_communities?id=eq."+encodeURIComponent(id);method="PATCH";payload={name,code,meeting_place:meetingPlace,meeting_schedule:meetingSchedule,updated_at:new Date().toISOString()};
   }else if(action==="verify_zone"||action==="verify_jumuia"){
    const id=String(body.id||"");if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid record."},{status:400});
    if(action==="verify_jumuia"){
