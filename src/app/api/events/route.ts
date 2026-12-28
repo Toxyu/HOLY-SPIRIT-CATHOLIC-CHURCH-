@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if(!url||!key)return NextResponse.json({error:"Church events service is not configured."},{status:503});
   const query=new URLSearchParams({select:"id,group_slug,title,description,category,starts_at,ends_at,venue,created_at,published_at,updated_at",published:"eq.true",archived_at:"is.null",order:"starts_at.asc",limit:"500"});
-  if(group)query.set("group_slug",`eq.${group}`);
+  if(group)query.set("or",`(group_slug.eq.${group},group_slug.is.null)`);
   if(from&&to)query.set("and",`(starts_at.gte.${from},starts_at.lt.${to})`);
   else if(from)query.set("starts_at",`gte.${from}`);
   else if(to)query.set("starts_at",`lt.${to}`);
