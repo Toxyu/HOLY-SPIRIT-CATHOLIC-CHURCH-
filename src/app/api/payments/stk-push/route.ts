@@ -21,6 +21,8 @@ export async function POST(request:NextRequest){
   const profileName=(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Church member").trim().slice(0,120);
   const payerName=typeof body.full_name==="string"?body.full_name.trim().replace(/\s+/g," ").slice(0,120):"";
   const mpesaAccountName=typeof body.mpesa_account_name==="string"?body.mpesa_account_name.trim().replace(/\s+/g," ").slice(0,120):"";
+  const jumuiaNameEntered=typeof body.jumuia_name_entered==="string"?body.jumuia_name_entered.trim().replace(/\s+/g," ").slice(0,120):"";
+  const zoneNameEntered=typeof body.zone_name_entered==="string"?body.zone_name_entered.trim().replace(/\s+/g," ").slice(0,120):"";
   if(payerName.length<3)return NextResponse.json({error:"Enter the full name of the person making this payment."},{status:400});
   if(mpesaAccountName.length>0&&mpesaAccountName.length<3)return NextResponse.json({error:"Enter the complete M-Pesa account name or leave it blank."},{status:400});
   const loginId=profile?.login_id||("HSC-"+user.id.replace(/-/g,"").slice(0,10).toUpperCase());
@@ -61,9 +63,9 @@ export async function POST(request:NextRequest){
    amount=Number(body.amount_kes);
    if(!categories.has(category)||!Number.isSafeInteger(amount)||amount<1||amount>1000000)
     return NextResponse.json({error:"Check the giving category and amount."},{status:400});
-   if(category==="Tithe"&&(!community.jumuia_id||!community.zone_id))
-    return NextResponse.json({error:"Tithe requires an approved Jumuia and its verified zone. Request your Jumuia assignment from the Community page first."},{status:409});
-   const saved=await fetch(base+"/rest/v1/giving_intents",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({user_id:user.id,full_name_snapshot:profileName,payer_name_entered:payerName,mpesa_account_name_entered:mpesaAccountName||null,login_id_snapshot:loginId,jumuia_id:community.jumuia_id,jumuia_name_snapshot:community.jumuia_name_snapshot,zone_id:community.zone_id,zone_name_snapshot:community.zone_name_snapshot,family_id:community.family_id,family_name_snapshot:community.family_name_snapshot,giving_category:category,amount_kes:amount,phone,status:"pending"}),cache:"no-store"});
+   if(category==="Tithe"&&jumuiaNameEntered.length<2)
+    return NextResponse.json({error:"Enter the Jumuia name for this tithe record."},{status:400});
+   const saved=await fetch(base+"/rest/v1/giving_intents",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({user_id:user.id,full_name_snapshot:profileName,payer_name_entered:payerName,mpesa_account_name_entered:mpesaAccountName||null,login_id_snapshot:loginId,jumuia_id:community.jumuia_id,jumuia_name_snapshot:community.jumuia_name_snapshot,zone_id:community.zone_id,zone_name_snapshot:community.zone_name_snapshot,family_id:community.family_id,family_name_snapshot:community.family_name_snapshot,jumuia_name_entered:category==="Tithe"?jumuiaNameEntered:null,zone_name_entered:category==="Tithe"?(zoneNameEntered||null):null,giving_category:category,amount_kes:amount,phone,status:"pending"}),cache:"no-store"});
    if(!saved.ok)return NextResponse.json({error:"Unable to create your giving record."},{status:403});
    const rows=await saved.json() as Array<{id:string}>;
    givingIntentId=rows[0]?.id;if(!givingIntentId)return NextResponse.json({error:"Giving record was not created."},{status:502});
@@ -83,7 +85,7 @@ export async function POST(request:NextRequest){
    description=item.title.slice(0,120);purposeLabel=item.title.slice(0,120);
   }
   const reference=newReference();
-  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,full_name_snapshot:profileName,payer_name_entered:payerName,profile_name_snapshot:profileName,mpesa_account_name_entered:mpesaAccountName||null,login_id_snapshot:loginId,email_snapshot:user.email||null,jumuia_id:community.jumuia_id,jumuia_name_snapshot:community.jumuia_name_snapshot,zone_id:community.zone_id,zone_name_snapshot:community.zone_name_snapshot,family_id:community.family_id,family_name_snapshot:community.family_name_snapshot,purpose,purpose_label:purposeLabel,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
+  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,full_name_snapshot:profileName,payer_name_entered:payerName,profile_name_snapshot:profileName,mpesa_account_name_entered:mpesaAccountName||null,login_id_snapshot:loginId,email_snapshot:user.email||null,jumuia_id:community.jumuia_id,jumuia_name_snapshot:community.jumuia_name_snapshot,zone_id:community.zone_id,zone_name_snapshot:community.zone_name_snapshot,family_id:community.family_id,family_name_snapshot:community.family_name_snapshot,jumuia_name_entered:purpose==="giving"&&purposeLabel==="Tithe"?jumuiaNameEntered:null,zone_name_entered:purpose==="giving"&&purposeLabel==="Tithe"?(zoneNameEntered||null):null,purpose,purpose_label:purposeLabel,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
   if(!created.ok)return NextResponse.json({error:"Unable to securely create the payment record."},{status:503});
   const transactionRows=await created.json() as Array<{id:string}>;
   const transaction=transactionRows[0];if(!transaction?.id)return NextResponse.json({error:"Payment record was not created."},{status:503});
