@@ -46,7 +46,7 @@ export function ChurchAuthGateProvider({ children }: { children: ReactNode }) {
       const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
       if (!anchor) return;
       const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin || !/^\\/account(?:\\/|$)/.test(url.pathname)) return;
+      if (url.origin !== window.location.origin || !(url.pathname === "/account" || url.pathname.startsWith("/account/"))) return;
       event.preventDefault();
       const destination = url.pathname + url.search + url.hash;
       fetch("/api/auth/session", { cache: "no-store" })
