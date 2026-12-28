@@ -35,7 +35,7 @@ export async function POST(request:NextRequest){
  if(parts[0]==="1"){
   if(parts.length===1)return reply("CON GIVING\n1. Tithe\n2. Offering\n3. Contribute\n0. Back");
   if(parts[1]==="0")return reply("CON HOLY SPIRIT CATHOLIC CHURCH\n1. Giving\n2. Today's announcement\n0. Exit");
-  if(parts[1]==="1")return reply("END TITHE\nTithe requires a signed-in member account with an approved Jumuia and verified zone. Complete securely at holy-spirit-church.vercel.app/giving");
+  if(parts[1]==="1")return reply("END TITHE\nTithe requires a signed-in member account with an approved Jumuiya and verified zone. Complete securely at holy-spirit-church.vercel.app/giving");
   if(parts[1]==="2")return reply("END OFFERING\nMake your offering through the secure church giving page: holy-spirit-church.vercel.app/giving. Sign in to receive your official receipt.");
   if(parts[1]==="3"){
    if(parts.length===2)return reply("CON CONTRIBUTION\n1. Thanksgiving\n2. Building fund\n3. Pastoral care\n4. Community outreach\n0. Back");
