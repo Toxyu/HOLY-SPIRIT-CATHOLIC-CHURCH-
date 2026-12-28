@@ -54,7 +54,7 @@ export default function JumuiyaDirectory(){
    return {...zone,name:rows[0]?.church_zones?.name||zone.name,items:[...known,...additional]};
   });
   const extraZones=Array.from(new Map(records.filter(row=>row.church_zones?.code&&!officialZones.some(zone=>zone.code===row.church_zones.code))
-   .map(row=>[row.church_zones.code,row.church_zones])).values()).map(zone=>({
+   .map(row=>[row.church_zones!.code,row.church_zones!] as const)).values()).map(zone=>({
     name:zone.name,code:zone.code,communities:[],items:records.filter(row=>row.church_zones?.code===zone.code)
      .map(row=>({name:row.name,code:row.code,meetingPlace:row.meeting_place,meetingSchedule:row.meeting_schedule,verified:true}))
    }));
