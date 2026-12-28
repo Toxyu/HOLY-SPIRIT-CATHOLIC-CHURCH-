@@ -18,6 +18,7 @@ const services = [
   { title: "Mass readings & pamphlets", description: "Find published Mass readings, parish pamphlets and weekly booklets.", href: "/resources?category=Pamphlets" },
   { title: "Mass songs", description: "Browse published Mass song copies and worship materials.", href: "/resources?category=Mass%20Songs" },
   { title: "Community", description: "Find community care, service and local notices.", href: "/community" },
+  { title: "USSD mobile access", description: "Access giving options and today's church announcement from a basic phone.", href: "/ussd" },
 ];
 
 const themes = [
