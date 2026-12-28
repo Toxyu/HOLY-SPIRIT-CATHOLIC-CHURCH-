@@ -25,7 +25,7 @@ export function FloatingSocials() {
       setExpanded(true);
       if (pinned) return;
       clearTimeout(timeout);
-      timeout = setTimeout(() => setExpanded(false), IDLE_DELAY);
+      if (!pinned) timeout = setTimeout(() => setExpanded(false), IDLE_DELAY);
     };
     const events: Array<keyof WindowEventMap> = ["pointermove", "pointerdown", "touchstart", "keydown", "scroll"];
     events.forEach((event) => window.addEventListener(event, revealAndSchedule, { passive: true }));
