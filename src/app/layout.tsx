@@ -4,6 +4,7 @@ import { siteConfig } from "@/lib/site";
 import { PwaStatus } from "@/components/pwa-status";
 import { ThemeExperience } from "@/components/theme-experience";
 import { FloatingSocials } from "@/components/floating-socials";
+import { ChurchAuthGateProvider } from "@/components/church-auth-gate";
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +23,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><PwaStatus /><ThemeExperience>{children}</ThemeExperience><FloatingSocials /></body>
+      <body><ChurchAuthGateProvider><PwaStatus /><ThemeExperience>{children}</ThemeExperience><FloatingSocials /></ChurchAuthGateProvider></body>
     </html>
   );
 }
