@@ -30,3 +30,17 @@ export function internationalObservances(year:number):CalendarMarker[] {
   const easter=easterSunday(year), shift=(days:number)=>new Date(easter.getTime()+days*86400000).toISOString().slice(0,10);
   return [...fixed.map(([m,d,title,scope])=>({date:`${year}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`,title,category:"International observance",scope})),{date:shift(-2),title:"Good Friday",category:"Christian observance",scope:"Christian calendar"},{date:shift(1),title:"Easter Monday",category:"Christian observance",scope:"Christian calendar"},{date:shift(39),title:"Ascension of the Lord",category:"Christian observance",scope:"Catholic calendar"},{date:shift(49),title:"Pentecost Sunday",category:"Christian observance",scope:"Catholic calendar"},{date:shift(60),title:"Corpus Christi",category:"Catholic observance",scope:"Catholic calendar"}];
 }
+
+export const PARISH_CALENDAR_CATEGORIES = ["All","Holy Mass","Formation","Prayer","Meeting","Sports","Charity","Outreach","Celebration","Community","Youth","CWA","CMA","MYM","YSC","Other"] as const;
+export function matchesParishCalendarCategory(event:{category?:string|null;group_slug?:string|null},category:string):boolean {
+  if(category==="All")return true;
+  const value=(event.category||"").toLowerCase();
+  if(["CWA","CMA","MYM","YSC","Youth"].includes(category))return event.group_slug===category.toLowerCase()||value.includes(category.toLowerCase());
+  const terms:Record<string,string[]> = {
+    "Holy Mass":["mass","liturgy"],"Prayer":["prayer","rosary"],"Formation":["formation","catech","study"],
+    "Meeting":["meeting","fellow"],"Sports":["sport","wellness"],"Charity":["charity","donation"],
+    "Celebration":["celebration","feast"],"Outreach":["outreach","charity","service"],"Community":["community","parish"],
+  };
+  if(category==="Other")return !Object.values(terms).flat().some(term=>value.includes(term));
+  return (terms[category]||[]).some(term=>value.includes(term));
+}
