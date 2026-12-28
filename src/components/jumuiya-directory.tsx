@@ -59,8 +59,7 @@ export default function JumuiyaDirectory(){
    (!query.trim()||normalize(item.name+" "+zone.name).includes(normalize(query))))
  })).filter(zone=>zone.items.length>0),[zones,activeZone,query]);
 
- const totalCommunities=zones.reduce((total,zone)=>total+zone.communities.length,0)+
-  records.filter(row=>!officialZones.some(zone=>normalize(zone.name)===normalize(row.church_zones?.name||""))).length;
+ const totalCommunities=zones.reduce((total,zone)=>total+zone.items.length,0);
  const totalVisible=visibleZones.reduce((total,zone)=>total+zone.items.length,0);
 
  return <main className={styles.page}>
