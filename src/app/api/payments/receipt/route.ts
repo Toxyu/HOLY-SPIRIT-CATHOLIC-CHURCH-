@@ -13,5 +13,7 @@ export async function GET(request:NextRequest){
  const response=await fetch(base+"/rest/v1/church_payment_receipts?select=receipt_number,transaction_id,payer_name,login_id,payment_purpose,payment_category,amount_kes,phone,mpesa_receipt,account_reference,jumuia_name,zone_name,family_name,issued_at&transaction_id=eq."+encodeURIComponent(id)+"&user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers:{apikey:key,Authorization:"Bearer "+access},cache:"no-store"});
  if(!response.ok)return NextResponse.json({error:"Receipt is not available to this account."},{status:403});
  const rows=await response.json();if(!rows[0])return NextResponse.json({error:"No confirmed receipt exists for this payment yet."},{status:404});
- return NextResponse.json(rows[0],{headers:{"Cache-Control":"private, no-store"}});
+ const evidence=await fetch(base+"/rest/v1/church_financial_ledger_entries?select=payer_name_entered,profile_name_snapshot,mpesa_account_name_entered,provider_payer_name,name_match_status&transaction_id=eq."+encodeURIComponent(id)+"&user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers:{apikey:key,Authorization:"Bearer "+access},cache:"no-store"});
+ const evidenceRows=evidence.ok?await evidence.json():[];
+ return NextResponse.json({...rows[0],name_evidence:evidenceRows[0]||null},{headers:{"Cache-Control":"private, no-store"}});
 }
