@@ -63,3 +63,52 @@
 :global(html[data-church-theme="midnight"]) .youthEventCard{background:#282342;border-color:#514b70}
 :global(html[data-church-theme="midnight"]) .youthEventCard h3{color:#f1efff}
 @media(max-width:560px){.calendarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.calendarPanel{padding:18px}.calendarGrid{gap:3px}.calendarGrid>button{font-size:10px}.calendarGrid>button small{font-size:7px}.youthEventCard{grid-template-columns:42px 1fr;gap:10px;padding:10px}.youthEventDate{width:40px;height:46px}.youthEventCard h3{font-size:14px}.calendarDayTitle h4{font-size:14px}}
+
+/* Pathway cards are navigable, keyboard-accessible entry points. */
+.pathwayCard{display:block;color:inherit;text-decoration:none;cursor:pointer}
+.pathwayCard:focus-visible{outline:3px solid #d9ff55;outline-offset:4px}
+.pathwayPage{min-height:100vh;background:#f8f7fb;color:#17152b;font-family:Arial,Helvetica,sans-serif}
+.pathwayPageHeader{height:68px;padding:0 7vw;background:#17152b;color:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12)}
+.pathwayPageHeader a{color:#e8e3f3;text-decoration:none;font-size:12px}
+.pathwayPageHeader a:first-child{color:#d9ff55}
+.pathwayHero{padding:72px 10vw 68px;background:radial-gradient(circle at 85% 20%,rgba(118,85,232,.35),transparent 34%),linear-gradient(120deg,#19172e,#282044);color:#fff}
+.pathwayHeroIcon{display:grid;place-items:center;width:56px;height:56px;border-radius:15px;background:#d9ff55;color:#17152b;font-size:27px;margin-bottom:24px}
+.pathwayHero .eyebrow{color:#d9ff55}
+.pathwayHero h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.055em;margin:13px 0}
+.pathwayHero>p:not(.eyebrow){max-width:650px;color:#c6c3d6;font-size:16px;line-height:1.7}
+.pathwayHeroActions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.pathwayHeroActions a{display:inline-flex;padding:13px 17px;background:#d9ff55;color:#17152b;text-decoration:none;font-size:11px;font-weight:800;border-radius:4px}
+.pathwayHeroActions a+ a{background:transparent;border:1px solid #77718e;color:#fff}
+.pathwayContent{padding:58px 10vw 90px;max-width:1440px;margin:auto}
+.pathwayFeedSection{margin:0 0 54px}
+.pathwaySectionHeading{margin-bottom:20px}
+.pathwaySectionHeading>p{font-size:9px;letter-spacing:.2em;font-weight:800;color:#7655e8}
+.pathwaySectionHeading h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em;margin:8px 0}
+.pathwayEventGrid,.pathwayPostGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.pathwayEvent,.pathwayPost,.pathwayNotice{background:#fff;border:1px solid #e9e7ef;border-radius:8px;padding:23px;box-shadow:0 10px 30px rgba(39,32,68,.04);min-width:0}
+.pathwayEvent>span,.pathwayPostType,.pathwayNotice>span{font-size:9px;letter-spacing:.13em;font-weight:800;color:#7655e8}
+.pathwayEvent h3,.pathwayPost h3,.pathwayNotice h3{font-size:20px;margin:12px 0 9px;line-height:1.25}
+.pathwayEvent>p:not(.pathwayMeta),.pathwayNotice>p,.pathwayExcerpt{font-size:13px;color:#686579;line-height:1.7;white-space:pre-wrap}
+.pathwayMeta{font-size:10px;color:#8a8798;line-height:1.6;margin-top:17px}
+.pathwayNoticeList{display:grid;gap:12px}
+.pathwayPostGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pathwayPost{overflow:hidden}
+.pathwayBody{font-size:13px;color:#514e61;line-height:1.8;white-space:pre-wrap;margin:16px 0}
+.pathwayMedia{margin-top:13px}
+.pathwayMedia img,.pathwayMedia video{display:block;width:100%;max-height:460px;object-fit:contain;background:#17152b;border-radius:5px}
+.pathwayPdf{display:flex;flex-direction:column;gap:9px;padding:18px;background:#f5f1e6;border-left:4px solid #b89557;border-radius:4px}
+.pathwayPdf span{font-size:9px;letter-spacing:.16em;color:#8b7040;font-weight:800}
+.pathwayPdf strong{font-size:14px;overflow-wrap:anywhere}
+.pathwayPdf a{color:#274c38;font-size:12px;font-weight:800;text-decoration:none}
+.pathwayEmpty{padding:45px 25px;text-align:center;background:#fff;border:1px dashed #d9d4e5;border-radius:9px}
+.pathwayEmpty>span{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:14px;background:#ece7ff;color:#7655e8;font-size:25px}
+.pathwayEmpty h2{font-size:25px;margin:17px 0 10px}
+.pathwayEmpty p{max-width:650px;margin:auto;color:#77758a;font-size:13px;line-height:1.7}
+.pathwayEmpty a{display:inline-block;margin-top:20px;color:#7655e8;text-decoration:none;font-size:12px;font-weight:800}
+.pathwayLoading,.pathwayError{padding:18px;border-radius:6px;background:#fff;color:#686579;font-size:13px}
+.pathwayError{color:#9a302d;border:1px solid #e7b9b5}
+.pathwayFooter{padding:27px 7vw;background:#151326;color:#fff;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.pathwayFooter a{color:#d9ff55;text-decoration:none;font-size:11px}
+.pathwayFooter span{font-size:10px;color:#aaa6bd}
+@media(max-width:650px){.pathwayPageHeader{height:62px;padding:0 5vw}.pathwayHero{padding:52px 7vw}.pathwayContent{padding:40px 5vw 65px}.pathwayEventGrid,.pathwayPostGrid{grid-template-columns:1fr}.pathwayEvent,.pathwayPost,.pathwayNotice{padding:18px}.pathwayFooter{display:grid;padding:25px 6vw}}
+@media(prefers-reduced-motion:reduce){.pathwayCard{transition:none}}
