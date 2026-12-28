@@ -23,3 +23,11 @@
 @media(max-width:650px){.header{height:auto;min-height:70px;padding:12px 5vw;flex-wrap:wrap;gap:10px}.header nav{order:3;width:100%;justify-content:space-between;gap:8px}.header nav a{font-size:10px}.headerCta{font-size:9px;padding:9px}.hero{grid-template-columns:1fr;padding:65px 7vw 75px;gap:5px}.heroArt{height:330px;transform:scale(.83);margin:-5px -20px}.hero h1{font-size:clamp(43px,12vw,65px)}.heroBottom{left:7vw;right:7vw}.heroBottom span{font-size:7px}.sectionIntro{display:block}.sectionIntro>p{margin-top:15px}.hub{padding:70px 6vw 75px}.tabs{margin-top:28px}.tabs button{padding:12px 13px}.discoverPanel{grid-template-columns:1fr}.welcomeCard{padding:27px}.quickStats{grid-template-columns:1fr}.calendarPanel,.emptyPanel,.voicesPanel{padding:20px}.calendarGrid{gap:4px}.calendarGrid>button{font-size:11px}.voiceHeading{align-items:flex-start;gap:15px;flex-direction:column}.pathways{padding:70px 6vw}.pathwayGrid{grid-template-columns:1fr 1fr}.pathwayCard{padding:18px;min-height:195px}.safeguarding{padding:38px 7vw;grid-template-columns:48px 1fr}.safeIcon{width:43px;height:43px}.safeguarding>a{grid-column:2}.footer{padding:30px 7vw;display:grid;grid-template-columns:1fr}.footer>p{margin:0}}
 @media(max-width:390px){.pathwayGrid{grid-template-columns:1fr}.heroActions{align-items:flex-start;flex-direction:column}.calendarGrid{gap:2px}.calendarGrid>button{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.heroGlow,.orbit,.artDisc,.artSpark{animation:none!important}.primaryButton,.pathwayCard{transition:none!important}}
+
+/* Parish-synchronised calendar states: Nairobi today, Sunday Mass and observances. */
+.calendarGrid>button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.calendarGrid>button.sundayDay{background:#f2e8d5;border-color:#b89557;color:#654c27;font-weight:800}
+.calendarGrid>button.todayDay{outline:2px solid #b38a42;outline-offset:1px;font-weight:900}
+.calendarGrid>button.markedDay{border-bottom:3px solid #47745a}
+.calendarGrid>button.selectedDay{background:#24203c!important;color:#fff!important;outline:2px solid #d9ff55}
+.calendarGrid>button small{font-size:9px;line-height:1;color:#a37b36}
