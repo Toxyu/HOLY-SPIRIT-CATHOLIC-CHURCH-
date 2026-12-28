@@ -14,7 +14,8 @@ const weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const categories=PARISH_CALENDAR_CATEGORIES;
 const groups=[{name:"CWA",full:"Catholic Women Association",href:"/groups/cwa",icon:"✿"},{name:"CMA",full:"Catholic Men Association",href:"/groups/cma",icon:"✥"},{name:"MYM",full:"Millennium Youth Movement",href:"/groups/mym",icon:"✦"},{name:"YSC",full:"Young Christian Students",href:"/groups/ysc",icon:"✧"},{name:"Youth",full:"Youth community",href:"/youth",icon:"♬"}];
 
-export function PortalPage({kind}:{kind:Kind}) {\n const { requireSignIn } = useChurchAuthGate();
+export function PortalPage({kind}:{kind:Kind}) {
+ const { requireSignIn } = useChurchAuthGate();
  const [phone,setPhone]=useState(""); const [amount,setAmount]=useState(""); const [tab,setTab]=useState("Tithe");
  const [offset,setOffset]=useState(0); const [chosen,setChosen]=useState<number|null>(null); const [category,setCategory]=useState("All"); const [clock,setClock]=useState(()=>new Date()); const [holidayMarkers,setHolidayMarkers]=useState<CalendarMarker[]>([]); const [holidayError,setHolidayError]=useState("");
  const [events,setEvents]=useState<EventRow[]>([]); const [resources,setResources]=useState<ResourceRow[]>([]); const [resourceCategory,setResourceCategory]=useState(()=>{if(typeof window==="undefined")return "All";const requested=new URLSearchParams(window.location.search).get("category");return requested&&["Mass Readings","Pamphlets","Mass Songs","Other"].includes(requested)?requested:"All";}); const [notices,setNotices]=useState<NoticeRow[]>([]);
