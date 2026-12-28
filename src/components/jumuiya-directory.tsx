@@ -80,7 +80,7 @@ export default function JumuiyaDirectory(){
   <section className={styles.hero}>
    <div className={styles.glow}/>
    <p className={styles.eyebrow}>COMMUNITY / JUMUIYA</p>
-   <h1>Jumuiya – Small Christian Communities</h1>
+   <h1>Jumuiya - Small Christian Communities</h1>
    <p>Our Jumuiya are small Christian communities where families pray together, share the Word, support one another, and grow in faith. Find your Jumuiya and join.</p>
    <div className={styles.heroLinks}><a href="/community">Find your community ↗</a><a href="/calendar">Parish activities ↗</a></div>
    <span className={styles.seal}>✝</span>
