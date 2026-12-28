@@ -31,8 +31,14 @@ async function accessToken() {
  return data.access_token;
 }
 function darajaTimestamp(date=new Date()) {
- const p=(n:number)=>String(n).padStart(2,"0");
- return date.getFullYear()+p(date.getMonth()+1)+p(date.getDate())+p(date.getHours())+p(date.getMinutes())+p(date.getSeconds());
+ // Daraja expects the timestamp in East Africa Time (UTC+03:00), not the
+ // Vercel runtime's host timezone (normally UTC).
+ const parts=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit",
+  hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+ }).formatToParts(date);
+ const value=(type:Intl.DateTimeFormatPartTypes)=>parts.find(part=>part.type===type)?.value||"";
+ return value("year")+value("month")+value("day")+value("hour")+value("minute")+value("second");
 }
 function password(timestamp:string) {
  return Buffer.from(env("MPESA_SHORTCODE")+env("MPESA_PASSKEY")+timestamp).toString("base64");
@@ -55,7 +61,14 @@ export async function initiateStk(input:{
   body:JSON.stringify(payload),cache:"no-store"
  });
  const result=await response.json() as Record<string,unknown>;
- if(!response.ok||result.ResponseCode!=="0") throw new Error("Daraja could not accept the STK request");
+ if(!response.ok||result.ResponseCode!=="0") {
+  const reason=typeof result.errorMessage==="string"?result.errorMessage:
+   typeof result.ResponseDescription==="string"?result.ResponseDescription:
+   "Safaricom rejected the STK request";
+  throw new Error(reason.slice(0,180));
+ }
+ if(typeof result.MerchantRequestID!=="string"||typeof result.CheckoutRequestID!=="string")
+  throw new Error("Safaricom accepted the request without returning its checkout identifiers");
  return result as {MerchantRequestID:string;CheckoutRequestID:string;ResponseCode:string;ResponseDescription:string;CustomerMessage?:string};
 }
 export async function queryStk(checkoutRequestId:string) {
