@@ -20,7 +20,10 @@ export function supabaseAdminHeaders(extra:Record<string,string>={}) {
 export function supabaseUrl(path:string) {
  return env("NEXT_PUBLIC_SUPABASE_URL").replace(/\/$/,"")+path;
 }
-let cachedAccessToken="";\nlet accessTokenExpiresAt=0;\nasync function accessToken() {\n if(cachedAccessToken&&Date.now()<accessTokenExpiresAt-60_000)return cachedAccessToken;
+let cachedAccessToken="";
+let accessTokenExpiresAt=0;
+async function accessToken() {
+ if(cachedAccessToken&&Date.now()<accessTokenExpiresAt-60_000)return cachedAccessToken;
  const credentials=Buffer.from(env("MPESA_CONSUMER_KEY")+":"+env("MPESA_CONSUMER_SECRET")).toString("base64");
  const response=await fetch(apiBase()+"/oauth/v1/generate?grant_type=client_credentials",{
   headers:{Authorization:"Basic "+credentials},cache:"no-store"
