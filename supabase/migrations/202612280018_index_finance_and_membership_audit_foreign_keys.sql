@@ -1,0 +1,10 @@
+create index if not exists church_financial_ledger_entries_family_idx on public.church_financial_ledger_entries(family_id);
+create index if not exists church_financial_ledger_entries_jumuia_idx on public.church_financial_ledger_entries(jumuia_id);
+create index if not exists church_financial_ledger_entries_resource_idx on public.church_financial_ledger_entries(resource_id);
+create index if not exists church_financial_ledger_entries_zone_idx on public.church_financial_ledger_entries(zone_id);
+create index if not exists church_group_membership_audit_actor_idx on public.church_group_membership_audit(actor_id);
+create index if not exists church_transaction_audit_actor_idx on public.church_transaction_audit(actor_id);
+create index if not exists group_memberships_community_assignment_idx on public.group_memberships(community_assignment_id);
+create index if not exists group_memberships_group_slug_idx on public.group_memberships(group_slug);
+create index if not exists group_memberships_previous_membership_idx on public.group_memberships(previous_membership_id);
+create index if not exists group_memberships_zone_idx on public.group_memberships(zone_id);
