@@ -11,7 +11,7 @@ export async function GET(request:NextRequest){
  const user=await fetch(base+"/auth/v1/user",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
  if(!user.ok)return NextResponse.json({error:"Session expired."},{status:401});
  const profile=await user.json() as {id?:string};
- const result=await fetch(supabaseUrl("/rest/v1/mpesa_transactions?select=id,status,purpose,purpose_label,amount_kes,phone,account_reference,mpesa_receipt,result_code,result_description,created_at&id=eq."+id+"&user_id=eq."+profile.id+"&limit=1"),{headers:supabaseAdminHeaders(),cache:"no-store"});
+ const result=await fetch(supabaseUrl("/rest/v1/mpesa_transactions?select=id,status,purpose,purpose_label,amount_kes,account_reference,mpesa_receipt,result_code,result_description,created_at&id=eq."+id+"&user_id=eq."+profile.id+"&limit=1"),{headers:supabaseAdminHeaders(),cache:"no-store"});
  if(!result.ok)return NextResponse.json({error:"Unable to check payment."},{status:503});
  const rows=await result.json() as Array<Record<string,unknown>>;
  if(!rows[0])return NextResponse.json({error:"Payment not found."},{status:404});
