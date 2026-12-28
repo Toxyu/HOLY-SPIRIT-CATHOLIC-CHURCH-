@@ -60,9 +60,9 @@ export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:st
  const read=await fetch(ctx.base+"/rest/v1/faith_resources?select=id,storage_path&id=eq."+id,{headers:ctx.headers,cache:"no-store"});
  if(!read.ok)return NextResponse.json({error:"Unable to load the PDF record."},{status:502});
  const rows=await read.json();if(!rows.length)return NextResponse.json({error:"PDF resource not found."},{status:404});
- const deleted=await fetch(ctx.base+"/rest/v1/faith_resources?id=eq."+id,{method:"DELETE",headers:{...ctx.headers,Prefer:"return=representation"},cache:"no-store"});
- if(!deleted.ok)return NextResponse.json({error:"PDF record could not be deleted."},{status:403});
+ const archived=await fetch(ctx.base+"/rest/v1/faith_resources?id=eq."+id,{method:"PATCH",headers:{...ctx.headers,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({published:false,archived_at:new Date().toISOString(),storage_path:null}),cache:"no-store"});
+ if(!archived.ok)return NextResponse.json({error:"PDF could not be removed from publication."},{status:403});
  const path=rows[0].storage_path;
- if(path){const storage=await fetch(ctx.base+"/storage/v1/object/faith-resources/"+encodeURIComponent(path),{method:"DELETE",headers:ctx.headers,cache:"no-store"});if(!storage.ok)return NextResponse.json({success:true,warning:"The PDF record was deleted, but its stored file needs administrator cleanup."});}
- return NextResponse.json({success:true});
+ if(path){const storage=await fetch(ctx.base+"/storage/v1/object/faith-resources/"+encodeURIComponent(path),{method:"DELETE",headers:ctx.headers,cache:"no-store"});if(!storage.ok)return NextResponse.json({success:true,warning:"The PDF is unpublished and archived, but its stored file needs administrator cleanup."});}
+ return NextResponse.json({success:true,archived:true});
 }
