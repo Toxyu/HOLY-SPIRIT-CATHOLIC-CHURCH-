@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 export const runtime="nodejs";
-const groups=["cwa","cma","mym","ysc","youth"];
+const groups=["cwa","cma","mym","ysc","pmc","youth"];
 const types=["blog","gallery","video","story","activity","document"];
 const allowed=new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf"]);
 async function context(request:NextRequest){
