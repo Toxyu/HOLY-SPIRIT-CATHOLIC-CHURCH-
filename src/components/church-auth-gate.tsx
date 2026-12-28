@@ -40,8 +40,28 @@ export function ChurchAuthGateProvider({ children }: { children: ReactNode }) {
       const detail = (event as CustomEvent<{ reason?: string }>).detail;
       requireSignIn(undefined, detail?.reason);
     };
+    const onAccountLink = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || !/^\\/account(?:\\/|$)/.test(url.pathname)) return;
+      event.preventDefault();
+      const destination = url.pathname + url.search + url.hash;
+      fetch("/api/auth/session", { cache: "no-store" })
+        .then(response => {
+          if (response.ok) window.location.assign(destination);
+          else requireSignIn(() => window.location.assign(destination), "Sign in or create an account to open your private church account.");
+        })
+        .catch(() => requireSignIn(() => window.location.assign(destination), "Sign in or create an account to open your private church account."));
+    };
     window.addEventListener("church:auth-required", onRequired);
-    return () => window.removeEventListener("church:auth-required", onRequired);
+    document.addEventListener("click", onAccountLink, true);
+    return () => {
+      window.removeEventListener("church:auth-required", onRequired);
+      document.removeEventListener("click", onAccountLink, true);
+    };
   }, [requireSignIn]);
 
   function close() {
