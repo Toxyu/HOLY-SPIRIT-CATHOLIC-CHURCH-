@@ -20,7 +20,7 @@ export function supabaseAdminHeaders(extra:Record<string,string>={}) {
 export function supabaseUrl(path:string) {
  return env("NEXT_PUBLIC_SUPABASE_URL").replace(/\/$/,"")+path;
 }
-async function accessToken() {
+let cachedAccessToken="";\nlet accessTokenExpiresAt=0;\nasync function accessToken() {\n if(cachedAccessToken&&Date.now()<accessTokenExpiresAt-60_000)return cachedAccessToken;
  const credentials=Buffer.from(env("MPESA_CONSUMER_KEY")+":"+env("MPESA_CONSUMER_SECRET")).toString("base64");
  const response=await fetch(apiBase()+"/oauth/v1/generate?grant_type=client_credentials",{
   headers:{Authorization:"Basic "+credentials},cache:"no-store"
@@ -58,7 +58,7 @@ export async function initiateStk(input:{
  };
  const response=await fetch(apiBase()+"/mpesa/stkpush/v1/processrequest",{
   method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
-  body:JSON.stringify(payload),cache:"no-store"
+  body:JSON.stringify(payload),cache:"no-store",signal:AbortSignal.timeout(15000)
  });
  const result=await response.json() as Record<string,unknown>;
  if(!response.ok||result.ResponseCode!=="0") {
