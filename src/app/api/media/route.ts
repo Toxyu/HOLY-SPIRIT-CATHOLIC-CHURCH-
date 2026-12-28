@@ -4,6 +4,7 @@ export async function GET(request:NextRequest){
  if(!url||!key)return NextResponse.json({error:"Media service is not configured."},{status:503});
  const q=new URLSearchParams({select:"id,title,excerpt,body,post_type,group_slug,category,media,event_starts_at,event_ends_at,published_at,created_at,updated_at",published:"eq.true",archived_at:"is.null",or:"(expires_at.is.null,expires_at.gt."+new Date().toISOString()+")",order:"published_at.desc.nullslast",limit:"100"});
  const group=request.nextUrl.searchParams.get("group");if(group){if(!["cwa","cma","mym","ysc","youth"].includes(group))return NextResponse.json({error:"Invalid group."},{status:400});q.set("group_slug","eq."+group);}
+ const category=request.nextUrl.searchParams.get("category");if(category){if(category.length>80||/[\\[\\](),]/.test(category))return NextResponse.json({error:"Invalid category."},{status:400});q.set("category","eq."+category);}
  const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/church_media_posts?"+q,{headers:{apikey:key},cache:"no-store"});
  if(!r.ok)return NextResponse.json({error:"Unable to load church media."},{status:502});
  const rows=await r.json(),now=Date.now();
