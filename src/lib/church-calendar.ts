@@ -5,6 +5,13 @@ export function kenyaDateParts(now = new Date()) {
   const value = (key: string) => Number(parts.find(part => part.type === key)?.value || 0);
   return { year: value("year"), month: value("month"), day: value("day") };
 }
+export function kenyaDateKey(value: string | Date): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: CHURCH_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const part = (key: string) => parts.find(item => item.type === key)?.value || "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
 export function kenyaMonthRange(year: number, month: number) {
   // Calendar months are defined in East Africa Time (UTC+3), not the device timezone.
   const start = new Date(Date.UTC(year, month - 1, 1) - 3 * 60 * 60 * 1000);
