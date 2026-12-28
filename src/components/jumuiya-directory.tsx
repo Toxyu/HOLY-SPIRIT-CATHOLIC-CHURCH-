@@ -104,7 +104,7 @@ export default function JumuiyaDirectory(){
    {loading&&<p className={styles.notice} role="status">Connecting to the verified parish directory…</p>}
 
    {visibleZones.length>0?<div className={styles.jumuiyaGrid}>
-    {visibleZones.map((zone,index)=><article className={styles.jumuiyaCard} key={zone.code}>
+    {visibleZones.map(zone=><article className={styles.jumuiyaCard} key={zone.code}>
      <div className={styles.jumuiyaCardTop}><span className={styles.jumuiyaCross}>✝</span><span className={styles.jumuiyaIndex}>ZONE 0{officialZones.findIndex(item=>item.code===zone.code)+1}</span></div>
      <span className={styles.label}>PARISH ZONE</span>
      <h3>{zone.name}</h3>
