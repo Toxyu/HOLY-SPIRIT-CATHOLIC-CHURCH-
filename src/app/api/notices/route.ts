@@ -6,7 +6,7 @@ export async function GET(request:NextRequest){
  const query=new URLSearchParams({select:"id,title,body,category,group_slug,published,published_at,created_at,updated_at,expires_at,archived_at",published:"eq.true",archived_at:"is.null",order:"published_at.desc.nullslast",limit:"100"});
  const group=request.nextUrl.searchParams.get("group");
  if(group){
-  if(!["cwa","cma","mym","ysc","youth"].includes(group))return NextResponse.json({error:"Invalid notice group."},{status:400});
+  if(!["cwa","cma","mym","ysc","pmc","youth"].includes(group))return NextResponse.json({error:"Invalid notice group."},{status:400});
   query.set("group_slug",`eq.${group}`);
  }
  const category=request.nextUrl.searchParams.get("category");
