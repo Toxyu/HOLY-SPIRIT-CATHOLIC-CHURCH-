@@ -42,5 +42,6 @@ export function matchesParishCalendarCategory(event:{category?:string|null;group
     "Celebration":["celebration","feast"],"Outreach":["outreach","charity","service"],"Community":["community","parish"],
   };
   if(category==="Other")return !Object.values(terms).flat().some(term=>value.includes(term));
-  return (terms[category]||[]).some(term=>value.includes(term));
+  if(!terms[category])return value===category.toLowerCase();
+  return terms[category].some(term=>value.includes(term));
 }
