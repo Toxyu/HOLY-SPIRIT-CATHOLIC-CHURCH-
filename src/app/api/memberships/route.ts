@@ -28,7 +28,11 @@ export async function POST(request:NextRequest) {
       body:JSON.stringify({group_slug:group,user_id:ctx.user.id,membership_role:"member",status:"pending"}),cache:"no-store"
     });
     if(!response.ok) {
-      if(response.status===409)return NextResponse.json({error:"You already have a membership request for this group."},{status:409});
+      const failure=await response.json().catch(()=>({message:""})) as {message?:string;details?:string};
+      const detail=(failure.message||failure.details||"").toLowerCase();
+      if(detail.includes("approved jumuia")||detail.includes("verified"))return NextResponse.json({error:"Your member account needs an approved Jumuia and verified zone before joining a church group. Open Community to request your Jumuia first."},{status:409});
+      if(detail.includes("already belong"))return NextResponse.json({error:"You are already an active member of this group."},{status:409});
+      if(response.status===409)return NextResponse.json({error:"You already have a pending group request. Complete or cancel that request before requesting another."},{status:409});
       return NextResponse.json({error:"Membership request could not be submitted."},{status:400});
     }
     return NextResponse.json({membership:(await response.json())[0]},{status:201});
