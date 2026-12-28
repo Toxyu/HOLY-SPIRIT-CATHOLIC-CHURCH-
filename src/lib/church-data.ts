@@ -1,6 +1,6 @@
 export type ChurchEvent = {
   id: string;
-  group_slug: "cwa" | "cma" | "mym" | "ysc" | "youth" | null;
+  group_slug: "cwa" | "cma" | "mym" | "ysc" | "pmc" | "youth" | null;
   title: string;
   description: string;
   category: string;
