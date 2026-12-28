@@ -3,6 +3,7 @@ import "./globals.css";
 import { siteConfig } from "@/lib/site";
 import { PwaStatus } from "@/components/pwa-status";
 import { ThemeExperience } from "@/components/theme-experience";
+import { FloatingSocials } from "@/components/floating-socials";
 
 export const metadata: Metadata = {
   title: {
@@ -21,7 +22,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><PwaStatus /><ThemeExperience>{children}</ThemeExperience></body>
+      <body><PwaStatus /><ThemeExperience>{children}</ThemeExperience><FloatingSocials /></body>
     </html>
   );
 }
