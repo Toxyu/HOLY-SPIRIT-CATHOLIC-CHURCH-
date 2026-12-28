@@ -14,7 +14,7 @@ export async function GET(request:NextRequest){
  if(!aRes.ok)return NextResponse.json({error:"Unable to load your community assignment."},{status:502});
  const assignments=await aRes.json() as Array<{id:string;jumuia_id:string;family_id:string|null;membership_role:string;status:string;effective_from:string}>;
  const a=assignments[0];if(!a)return NextResponse.json({assignment:null});
- const [jRes]=await Promise.all([fetch(url+"/rest/v1/jumuia_communities?select=id,name,code,zone_id& id=eq."+encodeURIComponent(a.jumuia_id)+"&limit=1",{headers,cache:"no-store"})]);
+ const [jRes]=await Promise.all([fetch(url+"/rest/v1/jumuia_communities?select=id,name,code,zone_id&id=eq."+encodeURIComponent(a.jumuia_id)+"&limit=1",{headers,cache:"no-store"})]);
  const jRows=jRes.ok?await jRes.json() as Array<{id:string;name:string;code:string;zone_id:string}>:[];
  const j=jRows[0];if(!j)return NextResponse.json({assignment:{...a,jumuia:null,family:null}});
  const [zRes,fRes]=await Promise.all([
