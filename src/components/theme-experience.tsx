@@ -20,7 +20,7 @@ function applyTheme(theme: ThemeId) {
 
 export function ThemeExperience({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeId>("parchment");
-  const [showWelcome, setShowWelcome] = useState(true);
+  const [showWelcome, setShowWelcome] = useState(false);
 
   useEffect(() => {
     let saved: string | null = null;
@@ -28,8 +28,19 @@ export function ThemeExperience({ children }: { children: React.ReactNode }) {
     const valid = themes.some((item) => item.id === saved) ? saved as ThemeId : "parchment";
     setTheme(valid);
     applyTheme(valid);
-    // A fresh document visit always receives the parish welcome. Internal route
-    // navigation does not remount this root experience.
+    // Show the welcome only once per browser tab/session. sessionStorage
+    // survives full page loads and internal route changes, but resets for a new visit.
+    const welcomeKey = "holy-spirit-welcome-seen-v1";
+    let shouldShowWelcome = false;
+    try {
+      shouldShowWelcome = window.sessionStorage.getItem(welcomeKey) !== "1";
+      if (shouldShowWelcome) window.sessionStorage.setItem(welcomeKey, "1");
+    } catch {
+      // If storage is unavailable, preserve the welcome for this document only.
+      shouldShowWelcome = true;
+    }
+    if (!shouldShowWelcome) return;
+    setShowWelcome(true);
     const timer = window.setTimeout(() => setShowWelcome(false), 5600);
     return () => window.clearTimeout(timer);
   }, []);
@@ -77,7 +88,7 @@ export function ThemeExperience({ children }: { children: React.ReactNode }) {
               ))}
             </div>
             <button className="welcome-enter" type="button" onClick={enter}>ENTER THE CHURCH WEBSITE <span aria-hidden="true">→</span></button>
-            <p className="welcome-footnote">Your visit begins with faith. This welcome appears whenever you open the site.</p>
+            <p className="welcome-footnote">Your visit begins with faith. This welcome appears once per visit.</p>
           </div>
           <button className="welcome-skip" type="button" onClick={enter} aria-label="Skip introduction">Skip intro ↗</button>
           <div className="welcome-progress" aria-hidden="true"><span /></div>
