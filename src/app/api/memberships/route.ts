@@ -23,7 +23,7 @@ export async function POST(request:NextRequest) {
   try {
     const body=await request.json(); const group=typeof body.group_slug==="string"?body.group_slug:"";
     if(!allowed.has(group))return NextResponse.json({error:"Choose a valid church group."},{status:400});
-    // PostgreSQL enforces one active group, one pending transfer request, and a verified Jumuia/zone binding.
+    // PostgreSQL enforces one active group, one pending transfer request, and a verified Jumuiya/zone binding.
     const response=await fetch(`${ctx.url}/rest/v1/group_memberships`,{
       method:"POST",headers:{apikey:ctx.key,Authorization:`Bearer ${ctx.access}`,"Content-Type":"application/json",Prefer:"return=representation"},
       body:JSON.stringify({group_slug:group,user_id:ctx.user.id,membership_role:"member",status:"pending"}),cache:"no-store"
@@ -31,7 +31,7 @@ export async function POST(request:NextRequest) {
     if(!response.ok) {
       const failure=await response.json().catch(()=>({message:""})) as {message?:string;details?:string};
       const detail=(failure.message||failure.details||"").toLowerCase();
-      if(detail.includes("approved jumuia")||detail.includes("verified"))return NextResponse.json({error:"Your member account needs an approved Jumuia and verified zone before joining a church group. Open Community to request your Jumuia first."},{status:409});
+      if(detail.includes("approved jumuia")||detail.includes("verified"))return NextResponse.json({error:"Your member account needs an approved Jumuiya and verified zone before joining a church group. Open Community to request your Jumuiya first."},{status:409});
       if(detail.includes("already belong"))return NextResponse.json({error:"You are already an active member of this group."},{status:409});
       if(response.status===409)return NextResponse.json({error:"You already have a pending group request. Complete or cancel that request before requesting another."},{status:409});
       return NextResponse.json({error:"Membership request could not be submitted."},{status:400});
