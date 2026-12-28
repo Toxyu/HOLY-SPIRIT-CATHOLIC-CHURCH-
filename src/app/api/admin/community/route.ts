@@ -44,10 +44,10 @@ export async function POST(request:NextRequest){
    url+="church_zones";payload={name,code,notes:String(body.notes||"").slice(0,1000),created_by:ctx.userId,status:"pending"};
   }else if(action==="create_jumuia"){
    const name=String(body.name||"").trim(),code=String(body.code||"").trim().toUpperCase(),zoneId=String(body.zone_id||"");
-   if(!zoneId||name.length<2||name.length>120||!/^[A-Z0-9-]{2,32}$/.test(code))return NextResponse.json({error:"Select a zone and enter a Jumuia name and unique code."},{status:400});
+   if(!zoneId||name.length<2||name.length>120||!/^[A-Z0-9-]{2,32}$/.test(code))return NextResponse.json({error:"Select a zone and enter a Jumuiya name and unique code."},{status:400});
    const zoneCheck=await fetch(ctx.url+"/rest/v1/church_zones?select=id,status&id=eq."+encodeURIComponent(zoneId)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
    const zoneRows=zoneCheck.ok?await zoneCheck.json() as Array<{id:string;status:string}>:[];
-   if(zoneRows[0]?.status!=="verified")return NextResponse.json({error:"A Jumuia can only be registered under a verified zone."},{status:409});
+   if(zoneRows[0]?.status!=="verified")return NextResponse.json({error:"A Jumuiya can only be registered under a verified zone."},{status:409});
    url+="jumuia_communities";payload={zone_id:zoneId,name,code,meeting_place:String(body.meeting_place||"").slice(0,180),meeting_schedule:String(body.meeting_schedule||"").slice(0,180),notes:String(body.notes||"").slice(0,1000),created_by:ctx.userId,status:"pending"};
   }else if(action==="update_zone"){
    const id=String(body.id||""),name=String(body.name||"").trim(),code=String(body.code||"").trim().toUpperCase();
@@ -63,19 +63,19 @@ export async function POST(request:NextRequest){
    if(action==="verify_jumuia"){
     const check=await fetch(ctx.url+"/rest/v1/jumuia_communities?select=zone_id&id=eq."+encodeURIComponent(id)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
     const rows=check.ok?await check.json() as Array<{zone_id:string}>:[];
-    if(!rows[0])return NextResponse.json({error:"Jumuia not found."},{status:404});
+    if(!rows[0])return NextResponse.json({error:"Jumuiya not found."},{status:404});
     const zone=await fetch(ctx.url+"/rest/v1/church_zones?select=id,status&id=eq."+encodeURIComponent(rows[0].zone_id)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
     const zones=zone.ok?await zone.json() as Array<{id:string;status:string}>:[];
-    if(zones[0]?.status!=="verified")return NextResponse.json({error:"Verify the parent zone before verifying this Jumuia."},{status:409});
+    if(zones[0]?.status!=="verified")return NextResponse.json({error:"Verify the parent zone before verifying this Jumuiya."},{status:409});
    }
    url+=(action==="verify_zone"?"church_zones":"jumuia_communities")+"?id=eq."+encodeURIComponent(id);
    method="PATCH";payload={status:"verified",verified_at:new Date().toISOString(),verified_by:ctx.userId,updated_at:new Date().toISOString()};
   }else if(action==="create_family"){
    const jumuiaId=String(body.jumuia_id||""),familyName=String(body.family_name||"").trim();
-   if(!/^[0-9a-f-]{36}$/i.test(jumuiaId)||familyName.length<2||familyName.length>120)return NextResponse.json({error:"Select a verified Jumuia and enter a family name."},{status:400});
+   if(!/^[0-9a-f-]{36}$/i.test(jumuiaId)||familyName.length<2||familyName.length>120)return NextResponse.json({error:"Select a verified Jumuiya and enter a family name."},{status:400});
    const j=await fetch(ctx.url+"/rest/v1/jumuia_communities?select=id,status,zone_id&id=eq."+encodeURIComponent(jumuiaId)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
    const js=j.ok?await j.json() as Array<{id:string;status:string;zone_id:string}>:[];
-   if(js[0]?.status!=="verified")return NextResponse.json({error:"Families can only be created inside a verified Jumuia."},{status:409});
+   if(js[0]?.status!=="verified")return NextResponse.json({error:"Families can only be created inside a verified Jumuiya."},{status:409});
    const zone=await fetch(ctx.url+"/rest/v1/church_zones?select=id,status&id=eq."+encodeURIComponent(js[0].zone_id)+"&limit=1",{headers:ctx.headers,cache:"no-store"});
    const zoneRows=zone.ok?await zone.json() as Array<{id:string;status:string}>:[];
    if(zoneRows[0]?.status!=="verified")return NextResponse.json({error:"The parent zone must remain verified before adding families."},{status:409});
@@ -84,7 +84,7 @@ export async function POST(request:NextRequest){
    const userId=String(body.user_id||""),jumuiaId=String(body.jumuia_id||""),familyId=body.family_id?String(body.family_id):null,role=String(body.role||"member");
    if(!/^[0-9a-f-]{36}$/i.test(userId)||!/^[0-9a-f-]{36}$/i.test(jumuiaId)|| (familyId&&!/^[0-9a-f-]{36}$/i.test(familyId)))return NextResponse.json({error:"Select a valid member and community."},{status:400});
    const r=await fetch(ctx.url+"/rest/v1/rpc/admin_assign_community_member",{method:"POST",headers:{...ctx.headers,"Content-Type":"application/json"},body:JSON.stringify({p_user_id:userId,p_jumuia_id:jumuiaId,p_family_id:familyId,p_role:role}),cache:"no-store"});
-   if(!r.ok)return NextResponse.json({error:"Assignment failed. Verify the Jumuia, family and administrator permissions."},{status:403});
+   if(!r.ok)return NextResponse.json({error:"Assignment failed. Verify the Jumuiya, family and administrator permissions."},{status:403});
    return NextResponse.json({success:true,assignment_id:await r.json()},{status:201});
   }else return NextResponse.json({error:"Unsupported community administration action."},{status:400});
   const response=await fetch(url,{method,headers,body:JSON.stringify(payload),cache:"no-store"});
