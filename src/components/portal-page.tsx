@@ -9,9 +9,9 @@ type Kind = "giving" | "resources" | "calendar" | "community";
 type EventRow = { id:string; group_slug:string|null; title:string; description:string; category:string; starts_at:string; ends_at:string|null; venue:string; created_at:string; published_at:string|null; lifecycle_status:string };
 type ResourceRow = { id:string; title:string; description:string; resource_type:string; price_kes:number; requires_payment:boolean; created_at:string; published_at:string|null; updated_at:string; expires_at:string|null; lifecycle_status:string };
 type NoticeRow = {id:string;title:string;body:string;published_at:string|null;created_at:string;updated_at:string;expires_at:string|null;lifecycle_status:string};
-const links=[{label:"Home",href:"/"},{label:"Groups",href:"/groups"},{label:"Youth",href:"/youth"},{label:"Giving",href:"/giving"},{label:"Resources",href:"/resources"},{label:"Calendar",href:"/calendar"},{label:"Community",href:"/community"}];
+const links=[{label:"Home",href:"/"},{label:"Groups",href:"/groups"},{label:"Youth",href:"/youth"},{label:"Giving",href:"/giving"},{label:"Resources",href:"/resources"},{label:"Calendar",href:"/calendar"},{label:"Community",href:"/community"},{label:"Jumia",href:"/jumia"}];
 const weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const groups=[{name:"CWA",full:"Catholic Women Association",href:"/groups/cwa",icon:"✿"},{name:"CMA",full:"Catholic Men Association",href:"/groups/cma",icon:"✥"},{name:"MYM",full:"Millennium Youth Movement",href:"/groups/mym",icon:"✦"},{name:"YSC",full:"Young Christian Students",href:"/groups/ysc",icon:"✧"},{name:"Youth",full:"Youth community",href:"/youth",icon:"♬"}];
+const groups=[{name:"CWA",full:"Catholic Women Association",href:"/groups/cwa",icon:"✿"},{name:"CMA",full:"Catholic Men Association",href:"/groups/cma",icon:"✥"},{name:"MYM",full:"Missionary Youth Movement",href:"/groups/mym",icon:"✦"},{name:"YSC",full:"Youth Serving Christ",href:"/groups/ysc",icon:"✧"},{name:"PMC",full:"Pontifical Missionary Childhood",href:"/groups/pmc",icon:"✝"},{name:"Youth",full:"Youth community",href:"/youth",icon:"♬"}];
 
 export function PortalPage({kind}:{kind:Kind}) {
  const { requireSignIn } = useChurchAuthGate();

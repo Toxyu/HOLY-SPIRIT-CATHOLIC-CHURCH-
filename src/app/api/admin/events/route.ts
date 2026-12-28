@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-const groups=new Set(["cwa","cma","mym","ysc","youth"]);
+const groups=new Set(["cwa","cma","mym","ysc","pmc","youth"]);
 async function identity(access:string,url:string,key:string){
  const r=await fetch(`${url.replace(/\/$/,"")}/auth/v1/user`,{headers:{apikey:key,Authorization:`Bearer ${access}`},cache:"no-store"});
  if(!r.ok)return null;return await r.json();
