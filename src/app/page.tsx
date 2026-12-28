@@ -133,6 +133,14 @@ export default function HomePage() {
       </section>
       <footer id="contact">
         <div className="footer-main"><div className="brand footer-brand"><span className="brand-mark">✦</span><span><strong>HOLY SPIRIT</strong><small>CATHOLIC CHURCH</small></span></div><p>Faith in action. Community in connection.</p></div>
+        <div className="footer-socials" aria-label="Holy Spirit Catholic Church social media references">
+          <p className="footer-socials-label">FOLLOW OUR COMMUNITY</p>
+          <div className="footer-social-list">
+            <div className="footer-social-item" role="img" aria-label="Instagram social profile link coming soon"><span className="footer-social-icon instagram-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle className="social-dot" cx="17.5" cy="6.5" r="1"/></svg></span><span>Instagram</span><small>Coming soon</small></div>
+            <div className="footer-social-item" role="img" aria-label="Facebook social profile link coming soon"><span className="footer-social-icon facebook-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.4C17.1 1.2 16 1 14.5 1 11.3 1 9 2.9 9 6.4V9H6v4h3v8z"/></svg></span><span>Facebook</span><small>Coming soon</small></div>
+            <div className="footer-social-item" role="img" aria-label="YouTube social profile link coming soon"><span className="footer-social-icon youtube-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.7V8.3l6.3 3.7-6.3 3.7Z"/></svg></span><span>YouTube</span><small>Coming soon</small></div>
+          </div>
+        </div>
         <div className="footer-bottom"><span>{siteConfig.locationLabel}</span><span>St Peter’s, Ruai Parish</span></div>
       </footer>
     </main>
