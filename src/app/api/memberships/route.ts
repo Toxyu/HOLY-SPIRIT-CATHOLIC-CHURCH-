@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const allowed = new Set(["cwa","cma","mym","ysc","youth"]);
+const allowed = new Set(["cwa","cma","mym","ysc","pmc","youth"]);
 async function context(request:NextRequest) {
   const access=request.cookies.get("church_access_token")?.value;
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL; const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
