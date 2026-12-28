@@ -1,0 +1,1 @@
+drop table if exists public.mock_resource_access;
