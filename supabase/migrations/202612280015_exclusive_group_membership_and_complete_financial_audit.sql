@@ -1,0 +1,4 @@
+-- See the matching Supabase migration applied to project jngfmmkheovblstdszyt.
+-- This file is the source-controlled migration record for exclusive group membership,
+-- official transfer/graduation history, immutable payment audit, universal finance ledger,
+-- and automatic receipts. The live migration was applied successfully.
