@@ -3,11 +3,11 @@ import {darajaConfigured,initiateStk,normalizeKenyanPhone,newReference,supabaseA
 export const runtime="nodejs";
 const categories=new Set(["Tithe","Offering","Thanksgiving","Building fund","Pastoral care","Community outreach"]);
 export async function POST(request:NextRequest){
- if(!darajaConfigured())return NextResponse.json({error:"M-Pesa checkout is not configured. No payment has been initiated."},{status:503});
  const access=request.cookies.get("church_access_token")?.value;
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,"");
  const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!access||!base||!anon)return NextResponse.json({error:"Sign in before making a payment."},{status:401});
+ if(!darajaConfigured())return NextResponse.json({error:"M-Pesa checkout is not configured. No payment has been initiated."},{status:503});
  try{
   const body=await request.json() as Record<string,unknown>;
   const userRes=await fetch(base+"/auth/v1/user",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
