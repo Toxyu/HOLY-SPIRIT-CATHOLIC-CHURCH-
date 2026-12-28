@@ -9,7 +9,7 @@ The callback is implemented at POST /api/ussd. It supports a standard form-encod
 - Contribute: Thanksgiving, Building fund, Pastoral care, Community outreach.
 - Today's announcement reads the latest currently published, non-archived, non-expired church notice.
 
-The USSD channel is an information/menu channel in this release. It does not accept a mobile-money PIN, initiate an STK Push, or mark a payment successful. Members are directed to the authenticated giving portal for payment and official receipts. Tithe requires an approved Jumuia and verified zone.
+The USSD channel is an information/menu channel in this release. It does not accept a mobile-money PIN, initiate an STK Push, or mark a payment successful. Members are directed to the authenticated giving portal for payment and official receipts. Tithe requires an approved Jumuiya and verified zone.
 
 ## Required deployment configuration
 - USSD_CALLBACK_SECRET: at least 32 random characters. Configure the same value in the USSD gateway's callback authentication header (X-USSD-Secret) or bearer token. Never put this value in the browser, PWA manifest, or source control.
