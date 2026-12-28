@@ -23,6 +23,7 @@ export async function POST(request:NextRequest) {
   try {
     const body=await request.json(); const group=typeof body.group_slug==="string"?body.group_slug:"";
     if(!allowed.has(group))return NextResponse.json({error:"Choose a valid church group."},{status:400});
+    // PostgreSQL enforces one active group, one pending transfer request, and a verified Jumuia/zone binding.
     const response=await fetch(`${ctx.url}/rest/v1/group_memberships`,{
       method:"POST",headers:{apikey:ctx.key,Authorization:`Bearer ${ctx.access}`,"Content-Type":"application/json",Prefer:"return=representation"},
       body:JSON.stringify({group_slug:group,user_id:ctx.user.id,membership_role:"member",status:"pending"}),cache:"no-store"
