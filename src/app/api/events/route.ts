@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getTemporalStatus } from "@/lib/temporal";
-const allowedGroups = new Set(["cwa", "cma", "mym", "ysc", "youth"]);
+const allowedGroups = new Set(["cwa", "cma", "mym", "ysc", "pmc", "youth"]);
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const from=params.get("from"), to=params.get("to"), group=params.get("group"), status=params.get("status");
