@@ -12,7 +12,7 @@ export async function GET(request:NextRequest){
  if(!user.id)return NextResponse.json({error:"Unable to verify your account."},{status:401});
  const groupsRes=await fetch(url+"/rest/v1/group_memberships?select=group_slug,membership_role,status&user_id=eq."+encodeURIComponent(user.id)+"&status=eq.active",{headers,cache:"no-store"});
  const groups=groupsRes.ok?await groupsRes.json():[];
- const aRes=await fetch(url+"/rest/v1/member_community_assignments?select=id,jumuia_id,family_id,membership_role,status,effective_from&user_id=eq."+encodeURIComponent(user.id)+"&status=eq.active&limit=1",{headers,cache:"no-store"});
+ const aRes=await fetch(url+"/rest/v1/member_community_assignments?select=id,jumuia_id,family_id,membership_role,status,effective_from&user_id=eq."+encodeURIComponent(user.id)+"&status=in.(active,pending)&limit=1",{headers,cache:"no-store"});
  if(!aRes.ok)return NextResponse.json({error:"Unable to load your community assignment."},{status:502});
  const assignments=await aRes.json() as Array<{id:string;jumuia_id:string;family_id:string|null;membership_role:string;status:string;effective_from:string}>;
  const a=assignments[0];if(!a)return NextResponse.json({assignment:null,groups});
