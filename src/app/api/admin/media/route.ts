@@ -2,8 +2,8 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 export const runtime="nodejs";
 const groups=["cwa","cma","mym","ysc","youth"];
-const types=["blog","gallery","video","story","activity"];
-const allowed=new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"]);
+const types=["blog","gallery","video","story","activity","document"];
+const allowed=new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf"]);
 async function context(request:NextRequest){
  const token=request.cookies.get("church_access_token")?.value,url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!token||!url||!key)return null;
@@ -42,12 +42,13 @@ export async function POST(request:NextRequest){
   const form=await request.formData(),title=String(form.get("title")||"").trim(),excerpt=String(form.get("excerpt")||"").trim(),body=String(form.get("body")||"").trim(),postType=String(form.get("post_type")||"story"),category=String(form.get("category")||"Community"),group=String(form.get("group_slug")||"")||null;
   const starts=String(form.get("event_starts_at")||""),ends=String(form.get("event_ends_at")||""),publishAt=String(form.get("publish_at")||""),expires=String(form.get("expires_at")||""),published=String(form.get("published")||"true")==="true";
   const files=form.getAll("files").filter((f):f is File=>f instanceof File&&f.size>0);
-  const maxVideo=100*1024*1024,maxImage=15*1024*1024;
-  if(title.length<3||title.length>180||excerpt.length>1200||body.length>30000||!types.includes(postType)||(group&&!groups.includes(group))||!category||files.length>8||(postType==="video"&&!files.some(f=>f.type.startsWith("video/")))||(files.some(f=>!allowed.has(f.type)||f.size>(f.type.startsWith("video/")?maxVideo:maxImage))))return NextResponse.json({error:"Check the post details and media. Add up to 8 supported images/videos; videos max 100 MB and images max 15 MB each."},{status:400});
+  const maxVideo=100*1024*1024,maxImage=15*1024*1024,maxPdf=20*1024*1024;
+  if(title.length<3||title.length>180||excerpt.length>1200||body.length>30000||!types.includes(postType)||(group&&!groups.includes(group))||!category||files.length>8||(postType==="video"&&!files.some(f=>f.type.startsWith("video/")))||(postType==="document"&&!files.some(f=>f.type==="application/pdf"))||(files.some(f=>!allowed.has(f.type)||f.size>(f.type.startsWith("video/")?maxVideo:f.type==="application/pdf"?maxPdf:maxImage))))return NextResponse.json({error:"Check the post details and media. Add up to 8 supported images/videos; videos max 100 MB and images max 15 MB each."},{status:400});
   const startDate=starts?new Date(starts):null,endDate=ends?new Date(ends):null,pubDate=publishAt?new Date(publishAt):null,expiry=expires?new Date(expires):null;
   if((startDate&&!Number.isFinite(startDate.getTime()))||(endDate&&(!Number.isFinite(endDate.getTime())||(startDate&&endDate<=startDate)))||(pubDate&&!Number.isFinite(pubDate.getTime()))||(expiry&&(!Number.isFinite(expiry.getTime())||expiry.getTime()<=(pubDate?.getTime()??Date.now()))))return NextResponse.json({error:"One or more dates are invalid. Activity end must follow its start and expiry must follow publication."},{status:400});
   const media=[];
   for(const file of files){
+   if(file.type==="application/pdf"){const signature=new TextDecoder().decode(await file.slice(0,5).arrayBuffer());if(signature!=="%PDF-")throw new Error("A selected document is not a valid PDF.");}
    const path= randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-90);
    const upload=await fetch(ctx.base+"/storage/v1/object/church-media/"+path,{method:"POST",headers:{apikey:ctx.key,Authorization:"Bearer "+ctx.token,"Content-Type":file.type,"x-upsert":"false"},body:file,cache:"no-store"});
    if(!upload.ok)throw new Error("A media file could not be uploaded. Check file format and administrator storage access.");
