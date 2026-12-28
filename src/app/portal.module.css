@@ -101,3 +101,59 @@
 :global(html[data-church-theme="midnight"]) .calGrid>button.sundayDay{background:#3a3540;color:#f1d18a;border-color:#c5a76a}
 :global(html[data-church-theme="midnight"]) .calendarLegend,:global(html[data-church-theme="midnight"]) .dayObservances{color:#ded2bc}
 :global(html[data-church-theme="midnight"]) .dayObservances{background:#1b2b3b;border-color:#526274}
+
+/* Production parish calendar shared by CWA, CMA, MYM, YSC and Youth. */
+.parishCalendar{max-width:980px;margin:28px auto 0;padding:clamp(18px,3vw,30px);background:linear-gradient(145deg,#fffdf6,#f4ecd9);border:1px solid rgba(127,98,52,.28);box-shadow:0 18px 48px rgba(50,39,20,.09)}
+.calendarHeader{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:20px;border-bottom:1px solid rgba(127,98,52,.18)}
+.calendarHeader h3{font:500 clamp(23px,3vw,32px) Cinzel,Georgia,serif;color:#19382a;margin:8px 0}
+.calendarClock{display:flex;align-items:center;gap:8px;color:#746b59;font:11px/1.5 Arial,sans-serif;margin:0}
+.liveDot{width:7px;height:7px;border-radius:50%;background:#3e8b5a;box-shadow:0 0 0 4px rgba(62,139,90,.12)}
+.calendarNav{display:flex;gap:8px}
+.calendarNav button{width:42px;height:42px;border:1px solid #d5c6a7;background:#fffaf0;color:#17382a;font:24px Georgia,serif;cursor:pointer;transition:background .2s,color .2s}
+.calendarNav button:hover{background:#17382a;color:#f4d68c}
+.calendarStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
+.calendarStats>div{padding:13px 15px;background:rgba(232,220,193,.42);border:1px solid rgba(127,98,52,.13);display:flex;flex-direction:column;gap:5px}
+.calendarStats strong{font:600 23px Cinzel,Georgia,serif;color:#17382a}
+.calendarStats span{font:10px Arial,sans-serif;color:#786d58}
+.calendarCategoryBar{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 12px;margin-bottom:8px;scrollbar-width:thin}
+.calendarCategoryBar button{flex:0 0 auto;padding:9px 13px;border:1px solid #d9cdb3;background:#fffaf0;color:#635a49;font:10px Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.calendarCategoryBar button.calendarCategoryActive{background:#17382a;color:#f3d58d;border-color:#17382a}
+.parishCalendar .calGrid{gap:7px;margin-top:10px}
+.parishCalendar .calGrid b{padding:10px 3px;font-weight:700}
+.parishCalendar .calGrid>button{min-height:74px;aspect-ratio:auto;justify-content:flex-start;padding:9px 4px 6px;font:12px Arial,sans-serif;gap:5px;border-radius:2px}
+.parishCalendar .calGrid>button>span{font-weight:700}
+.parishCalendar .calGrid>button .massDot,.parishCalendar .calGrid>button .markerDot{font-size:10px}
+.parishCalendar .calGrid>button .eventCount{font:9px Arial,sans-serif;color:#47745a;white-space:nowrap}
+.parishCalendar .calGrid>button.hasEvents{border-color:#8eaa8e;background:#f6fbf3}
+.parishCalendar .calGrid>button.dayChosen .eventCount{color:#f3d58d}
+.calendarLegend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:16px 0 20px;padding:13px 0;border-top:1px solid rgba(127,98,52,.16);border-bottom:1px solid rgba(127,98,52,.16);font:10px Arial,sans-serif;color:#6f654f}
+.calendarLegend>span{display:flex;align-items:center;gap:7px}
+.calendarLegend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.legendSunday{background:#b99658}.legendToday{outline:2px solid #a8782e;background:transparent}.legendEvent{background:#47745a}.legendObservance{background:#7c8fbb}
+.calendarDayPanel{padding:18px;background:rgba(255,255,255,.68);border:1px solid rgba(127,98,52,.18)}
+.calendarDayTitle{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.calendarDayTitle h4{font:500 19px Cinzel,Georgia,serif;color:#19382a;margin:6px 0 0}
+.calendarDayTitle button{border:1px solid #d7c9a9;background:#f8f0df;color:#5d523e;padding:8px 11px;font:10px Arial,sans-serif;cursor:pointer}
+.massNotice,.observanceNotice{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;margin:9px 0;background:#f4ead4;border-left:3px solid #b99658;color:#514632}
+.massNotice>span{font-size:22px;color:#a37b36}.massNotice strong,.observanceNotice strong{font:700 12px Arial,sans-serif}.massNotice p{margin:5px 0 0;font:11px/1.5 Arial,sans-serif;color:#75674e}
+.observanceNotice{justify-content:space-between;background:#eef1f8;border-color:#7c8fbb}.observanceNotice span{font:10px Arial,sans-serif;color:#68728a}
+.calendarEventList{display:grid;gap:10px;margin-top:10px}
+.calendarEvent{display:grid;grid-template-columns:55px 1fr;gap:14px;padding:14px;background:#fff;border:1px solid rgba(127,98,52,.16)}
+.eventDateBadge{width:50px;height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#17382a;color:#f3d58d}
+.eventDateBadge strong{font:700 20px Cinzel,Georgia,serif}.eventDateBadge span{font:9px Arial,sans-serif;text-transform:uppercase}
+.eventMeta{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;font:9px Arial,sans-serif;letter-spacing:.04em;color:#8a7858}
+.eventStatus{padding:4px 7px;background:#edf4e8;color:#477447}.eventStatus[data-status="current"]{background:#e5f3eb;color:#26704b}.eventStatus[data-status="past"]{background:#f0ede7;color:#766d5e}
+.eventMain h5{font:500 16px Cinzel,Georgia,serif;color:#19382a;margin:8px 0}
+.eventMain>p{font:12px/1.5 Arial,sans-serif;color:#746c5c;margin:5px 0}
+.eventDetails{display:flex;flex-wrap:wrap;gap:7px 15px;font:10px Arial,sans-serif;color:#796c53;margin-top:9px}
+.calendarEmpty{padding:22px;text-align:center;background:#f6f0e3;color:#796e59;font:12px/1.6 Arial,sans-serif}
+.calendarFootnote{margin:15px 0 0;color:#81745e;font:10px/1.6 Arial,sans-serif}
+:global(html[data-church-theme="midnight"]) .parishCalendar{background:#1b2b3b;border-color:#526274;color:#f1e7d2}
+:global(html[data-church-theme="midnight"]) .calendarHeader h3,:global(html[data-church-theme="midnight"]) .calendarDayTitle h4,:global(html[data-church-theme="midnight"]) .eventMain h5{color:#f1e7d2}
+:global(html[data-church-theme="midnight"]) .calendarStats>div,:global(html[data-church-theme="midnight"]) .calendarDayPanel{background:#26394b;border-color:#526274}
+:global(html[data-church-theme="midnight"]) .calendarStats strong{color:#f1d18a}
+:global(html[data-church-theme="midnight"]) .calendarCategoryBar button,:global(html[data-church-theme="midnight"]) .calendarNav button{background:#26394b;color:#e9dfca;border-color:#526274}
+:global(html[data-church-theme="midnight"]) .calendarCategoryBar button.calendarCategoryActive{background:#d9b96f;color:#192b23}
+:global(html[data-church-theme="midnight"]) .calendarEvent{background:#1b2b3b;border-color:#526274}
+@media(max-width:620px){.calendarHeader{align-items:flex-start}.calendarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.parishCalendar .calGrid{gap:3px}.parishCalendar .calGrid>button{min-height:58px;padding:6px 1px;font-size:10px}.parishCalendar .calGrid>button .eventCount{font-size:8px}.calendarEvent{grid-template-columns:44px 1fr;gap:10px;padding:10px}.eventDateBadge{width:42px;height:48px}.eventMain h5{font-size:14px}.calendarDayTitle h4{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.calendarNav button{transition:none}}
