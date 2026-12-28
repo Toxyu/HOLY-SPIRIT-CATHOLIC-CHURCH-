@@ -120,7 +120,7 @@ export default function JumuiyaDirectory(){
      <ul className={styles.jumuiyaList}>
       {zone.items.map(item=><li key={item.name}>
        <span className={styles.jumuiyaDot}>✦</span>
-       <span className={styles.jumuiyaCommunityName}>{item.id?<a className={styles.jumuiyaCommunityLink} href={"/community?jumuia="+encodeURIComponent(item.id)}>{item.name}</a>:item.name}
+       <span className={styles.jumuiyaCommunityName}>{item.id?<a className={styles.jumuiyaCommunityLink} href={"/community?jumuiya="+encodeURIComponent(item.id)}>{item.name}</a>:item.name}
         {(item.meetingPlace||item.meetingSchedule)&&<small>{[item.meetingPlace,item.meetingSchedule].filter(Boolean).join(" · ")}</small>}
        </span>
        {item.verified&&<span className={styles.jumuiyaVerified} title="Published in the verified parish directory" aria-label="Verified community">✓</span>}
