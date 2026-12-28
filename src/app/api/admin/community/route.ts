@@ -18,7 +18,9 @@ export async function GET(request:NextRequest){
   ["zones","/rest/v1/church_zones?select=*&order=name.asc"],
   ["jumuia","/rest/v1/jumuia_communities?select=*,church_zones(name,code)&order=name.asc"],
   ["families","/rest/v1/church_families?select=id,jumuia_id,family_name,status&order=family_name.asc"],
-  ["members","/rest/v1/profiles?select=user_id,display_name,login_id,phone&order=display_name.asc&limit=1000"]
+  ["members","/rest/v1/profiles?select=user_id,display_name,login_id,phone&order=display_name.asc&limit=1000"],
+  ["assignments","/rest/v1/member_community_assignments?select=id,user_id,jumuia_id,family_id,membership_role,status,effective_from,effective_until,created_at&order=created_at.desc&limit=500"],
+  ["audit","/rest/v1/church_community_audit?select=id,entity_type,entity_id,action,actor_id,occurred_at&order=occurred_at.desc&limit=100"]
  ] as const;
  const data:Record<string,unknown[]>={};
  for(const [key,path] of requests){
