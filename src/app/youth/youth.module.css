@@ -31,3 +31,35 @@
 .calendarGrid>button.markedDay{border-bottom:3px solid #47745a}
 .calendarGrid>button.selectedDay{background:#24203c!important;color:#fff!important;outline:2px solid #d9ff55}
 .calendarGrid>button small{font-size:9px;line-height:1;color:#a37b36}
+
+/* Youth calendar follows the parish calendar taxonomy and event presentation. */
+.calendarStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
+.calendarStats>div{display:flex;flex-direction:column;gap:5px;padding:13px 14px;background:#f5f3fb;border:1px solid #e8e4f2;border-radius:5px}
+.calendarStats strong{font-size:22px;color:#7655e8}.calendarStats span{font-size:10px;color:#77758a}
+.calendarCategoryBar{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 12px;margin-bottom:8px;scrollbar-width:thin}
+.calendarCategoryBar button{flex:0 0 auto;padding:9px 13px;border:1px solid #e7e4ef;background:#fff;color:#5e5a70;border-radius:4px;font-size:10px;cursor:pointer;white-space:nowrap}
+.calendarCategoryBar button.calendarCategoryActive{background:#201c39;color:#d9ff55;border-color:#201c39}
+.calendarGrid>button.hasEvents{border-color:#8aa58b;background:#f1f8ef}
+.calendarGrid>button small{font-size:8px;line-height:1;color:#47745a}
+.calendarLegend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:15px 0;padding:13px 0;border-top:1px solid #ece9f2;border-bottom:1px solid #ece9f2;font-size:10px;color:#77758a}
+.calendarLegend>span{display:flex;align-items:center;gap:7px}.calendarLegend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.legendSunday{background:#b89557}.legendToday{outline:2px solid #7655e8;background:transparent}.legendEvent{background:#47745a}.legendObservance{background:#7c8fbb}
+.calendarDayPanel{padding:18px;margin-top:14px;background:#fbfaff;border:1px solid #e9e7ef;border-radius:6px}
+.calendarDayTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.calendarDayTitle h4{font-size:17px;letter-spacing:-.02em;margin:6px 0;color:#28243d}
+.calendarDayTitle button{border:1px solid #e2deec;background:#fff;padding:8px 11px;border-radius:4px;color:#5d5871;font-size:10px;cursor:pointer}
+.massNotice,.observanceNotice{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;margin:9px 0;background:#f5f0e3;border-left:3px solid #b89557;color:#514632}
+.massNotice>span{font-size:22px;color:#a37b36}.massNotice strong,.observanceNotice strong{font-size:12px}.massNotice p{margin:5px 0 0;font-size:11px;line-height:1.5;color:#75674e}
+.observanceNotice{justify-content:space-between;background:#f0f2f8;border-color:#7c8fbb}.observanceNotice span{font-size:10px;color:#68728a}
+.youthEventList{display:grid;gap:10px;margin-top:10px}
+.youthEventCard{display:grid;grid-template-columns:54px 1fr;gap:13px;padding:14px;background:#fff;border:1px solid #e9e7ef;border-radius:5px}
+.youthEventDate{width:50px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#201c39;color:#d9ff55;border-radius:4px}
+.youthEventDate strong{font-size:20px}.youthEventDate span{font-size:9px;text-transform:uppercase}
+.youthEventCard h3{font-size:16px;margin:7px 0;color:#28243d}.youthEventCard p:not(.cardEyebrow){font-size:12px;line-height:1.5;color:#77758a;margin:6px 0}
+:global(html[data-church-theme="midnight"]) .calendarStats>div,:global(html[data-church-theme="midnight"]) .calendarDayPanel{background:#282342;border-color:#514b70}
+:global(html[data-church-theme="midnight"]) .calendarDayTitle h4{color:#f1efff}
+:global(html[data-church-theme="midnight"]) .calendarCategoryBar button{background:#282342;color:#e0dcf5;border-color:#514b70}
+:global(html[data-church-theme="midnight"]) .calendarCategoryBar button.calendarCategoryActive{background:#d9ff55;color:#201c39}
+:global(html[data-church-theme="midnight"]) .youthEventCard{background:#282342;border-color:#514b70}
+:global(html[data-church-theme="midnight"]) .youthEventCard h3{color:#f1efff}
+@media(max-width:560px){.calendarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.calendarPanel{padding:18px}.calendarGrid{gap:3px}.calendarGrid>button{font-size:10px}.calendarGrid>button small{font-size:7px}.youthEventCard{grid-template-columns:42px 1fr;gap:10px;padding:10px}.youthEventDate{width:40px;height:46px}.youthEventCard h3{font-size:14px}.calendarDayTitle h4{font-size:14px}}
