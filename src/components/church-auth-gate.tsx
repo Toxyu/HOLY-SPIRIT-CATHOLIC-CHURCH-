@@ -48,7 +48,7 @@ export function ChurchAuthGateProvider({ children }: { children: ReactNode }) {
       const url = new URL(anchor.href, window.location.href);
       const privateAccount = url.pathname === "/account" || url.pathname.startsWith("/account/");
       const privateResource = url.pathname.startsWith("/api/resources/") && url.pathname.endsWith("/download");
-      const privateReceipt = url.pathname.startsWith("/api/account/receipts/");
+      const privateReceipt = url.pathname === "/api/account/receipts" || url.pathname.startsWith("/api/account/receipts/");
       if (url.origin !== window.location.origin || !(privateAccount || privateResource || privateReceipt)) return;
       event.preventDefault();
       const destination = url.pathname + url.search + url.hash;
