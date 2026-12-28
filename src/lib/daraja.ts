@@ -26,9 +26,12 @@ let cachedAccessToken="";\nlet accessTokenExpiresAt=0;\nasync function accessTok
   headers:{Authorization:"Basic "+credentials},cache:"no-store"
  });
  if(!response.ok) throw new Error("Daraja authentication failed");
- const data=await response.json() as {access_token?:string};
+ const data=await response.json() as {access_token?:string;expires_in?:string|number};
  if(!data.access_token) throw new Error("Daraja did not return an access token");
- return data.access_token;
+ cachedAccessToken=data.access_token;
+ const lifetime=Number(data.expires_in)||3600;
+ accessTokenExpiresAt=Date.now()+Math.max(60,lifetime)*1000;
+ return cachedAccessToken;
 }
 function darajaTimestamp(date=new Date()) {
  // Daraja expects the timestamp in East Africa Time (UTC+03:00), not the
