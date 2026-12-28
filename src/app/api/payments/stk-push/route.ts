@@ -13,8 +13,13 @@ export async function POST(request:NextRequest){
   const body=await request.json() as Record<string,unknown>;
   const userRes=await fetch(base+"/auth/v1/user",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
   if(!userRes.ok)return NextResponse.json({error:"Your session has expired."},{status:401});
-  const user=await userRes.json() as {id?:string};
+  const user=await userRes.json() as {id?:string;email?:string;user_metadata?:{display_name?:string}};
   if(!user.id)return NextResponse.json({error:"Unable to verify your account."},{status:401});
+  const profileRes=await fetch(base+"/rest/v1/profiles?select=display_name,login_id&user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
+  const profileRows=profileRes.ok?await profileRes.json() as Array<{display_name?:string;login_id?:string}>:[];
+  const profile=profileRows[0];
+  const fullName=(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Church member").trim().slice(0,100);
+  const loginId=profile?.login_id||("HSC-"+user.id.replace(/-/g,"").slice(0,10).toUpperCase());
   const phone=normalizeKenyanPhone(body.phone);
   if(!phone)return NextResponse.json({error:"Enter a valid Safaricom or supported Kenyan mobile number."},{status:400});
   const purpose=body.purpose==="resource"?"resource":body.purpose==="giving"?"giving":null;
@@ -46,7 +51,7 @@ export async function POST(request:NextRequest){
    description=item.title.slice(0,120);purposeLabel=item.title.slice(0,120);
   }
   const reference=newReference();
-  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,purpose,purpose_label:purposeLabel,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
+  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,full_name_snapshot:fullName,login_id_snapshot:loginId,email_snapshot:user.email||null,purpose,purpose_label:purposeLabel,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
   if(!created.ok)return NextResponse.json({error:"Unable to securely create the payment record."},{status:503});
   const transactionRows=await created.json() as Array<{id:string}>;
   const transaction=transactionRows[0];if(!transaction?.id)return NextResponse.json({error:"Payment record was not created."},{status:503});
