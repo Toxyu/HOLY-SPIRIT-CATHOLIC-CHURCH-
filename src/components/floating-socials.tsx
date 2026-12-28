@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useRef, useState } from "react";
 
 const socials = [
   { name: "Instagram", className: "float-instagram", path: <><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></> },
@@ -9,50 +9,63 @@ const socials = [
   { name: "TikTok", className: "float-tiktok", path: <path d="M19.6 7.1a6.1 6.1 0 0 1-3.8-1.3v8.1a6.2 6.2 0 1 1-5.3-6.1v3.3a2.9 2.9 0 1 0 2 2.8V1.5h3.3c.2 2.1 1.7 3.8 3.8 4.1v1.5Z"/> },
 ];
 
-const IDLE_DELAY = 4200;
-
 export function FloatingSocials() {
-  const [expanded, setExpanded] = useState(true);
-  const [pinned, setPinned] = useState(false);
+  // The rail starts tucked away and never auto-opens from scrolling or pointer activity.
+  const [expanded, setExpanded] = useState(false);
+  const [railTop, setRailTop] = useState(50);
+  const drag = useRef<{ pointerId: number; startY: number; startTop: number; moved: boolean } | null>(null);
 
-  const reveal = useCallback(() => {
-    setExpanded(true);
-  }, []);
+  function onHandlePointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    drag.current = { pointerId: event.pointerId, startY: event.clientY, startTop: railTop, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
 
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    const revealAndSchedule = () => {
-      setExpanded(true);
-      if (pinned) return;
-      clearTimeout(timeout);
-      if (!pinned) timeout = setTimeout(() => setExpanded(false), IDLE_DELAY);
-    };
-    const events: Array<keyof WindowEventMap> = ["pointermove", "pointerdown", "touchstart", "keydown", "scroll"];
-    events.forEach((event) => window.addEventListener(event, revealAndSchedule, { passive: true }));
-    timeout = setTimeout(() => setExpanded(false), IDLE_DELAY);
-    return () => {
-      clearTimeout(timeout);
-      events.forEach((event) => window.removeEventListener(event, revealAndSchedule));
-    };
-  }, [pinned]);
+  function onHandlePointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+    const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    const delta = event.clientY - current.startY;
+    if (Math.abs(delta) > 5) current.moved = true;
+    if (current.moved) {
+      const next = Math.min(88, Math.max(12, current.startTop + (delta / window.innerHeight) * 100));
+      setRailTop(next);
+    }
+  }
 
-  const togglePinned = () => {
-    setPinned((value) => !value);
-    setExpanded(true);
-  };
+  function onHandlePointerUp(event: React.PointerEvent<HTMLButtonElement>) {
+    const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    if (!current.moved) setExpanded((value) => !value);
+    drag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
+  function onHandlePointerCancel() {
+    drag.current = null;
+  }
 
   return (
     <>
       <aside
-        className={`floating-social-rail ${expanded ? "is-expanded" : "is-collapsed"} ${pinned ? "is-pinned" : ""}`}
+        className={`floating-social-rail ${expanded ? "is-expanded" : "is-collapsed"}`}
         aria-label="Church social media references"
-        onMouseEnter={reveal}
-        onMouseLeave={() => { if (!pinned) setExpanded(false); }}
+        style={{ top: `${railTop}%` }}
       >
-        <button className="floating-social-toggle" type="button" onClick={togglePinned} aria-label={pinned ? "Unpin social media tabs" : "Keep social media tabs open"} aria-expanded={expanded}>
+        <button
+          className="floating-social-toggle"
+          type="button"
+          onPointerDown={onHandlePointerDown}
+          onPointerMove={onHandlePointerMove}
+          onPointerUp={onHandlePointerUp}
+          onPointerCancel={onHandlePointerCancel}
+          aria-label={expanded ? "Hide social media tabs. Drag to reposition." : "Show social media tabs. Drag to reposition."}
+          aria-expanded={expanded}
+          title={expanded ? "Tap to hide · Drag to move" : "Tap to show · Drag to move"}
+        >
           <span aria-hidden="true">{expanded ? "‹" : "›"}</span>
+          <i aria-hidden="true" />
         </button>
-        <div className="floating-social-items">
+        <div className="floating-social-items" aria-hidden={!expanded}>
           {socials.map((social) => (
             <div className={`floating-social ${social.className}`} key={social.name} role="img" aria-label={`${social.name}: official profile link coming soon`} title={`${social.name} · Coming soon`}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{social.path}</svg>
