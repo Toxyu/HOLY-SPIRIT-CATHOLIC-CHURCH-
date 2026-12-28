@@ -20,6 +20,32 @@ export async function POST(request:NextRequest){
   const profile=profileRows[0];
   const fullName=(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Church member").trim().slice(0,100);
   const loginId=profile?.login_id||("HSC-"+user.id.replace(/-/g,"").slice(0,10).toUpperCase());
+  // Resolve community identity from the member's approved assignment, never from client-submitted IDs.
+  let community:{jumuia_id:string|null;jumuia_name_snapshot:string|null;zone_id:string|null;zone_name_snapshot:string|null;family_id:string|null;family_name_snapshot:string|null}={
+   jumuia_id:null,jumuia_name_snapshot:null,zone_id:null,zone_name_snapshot:null,family_id:null,family_name_snapshot:null
+  };
+  const assignmentRes=await fetch(base+"/rest/v1/member_community_assignments?select=jumuia_id,family_id&user_id=eq."+encodeURIComponent(user.id)+"&status=eq.active&limit=1",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
+  if(assignmentRes.ok){
+   const assignments=await assignmentRes.json() as Array<{jumuia_id:string;family_id:string|null}>;
+   const assignment=assignments[0];
+   if(assignment?.jumuia_id){
+    const jRes=await fetch(base+"/rest/v1/jumuia_communities?select=id,name,zone_id& id=eq."+encodeURIComponent(assignment.jumuia_id)+"&status=eq.verified&limit=1",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
+    const jRows=jRes.ok?await jRes.json() as Array<{id:string;name:string;zone_id:string}>:[];
+    const j=jRows[0];
+    if(j){
+     const zRes=await fetch(base+"/rest/v1/church_zones?select=id,name&id=eq."+encodeURIComponent(j.zone_id)+"&status=eq.verified&limit=1",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
+     const zRows=zRes.ok?await zRes.json() as Array<{id:string;name:string}>:[];
+     const z=zRows[0];
+     let family:{id:string;family_name:string}|null=null;
+     if(assignment.family_id){
+      const fRes=await fetch(base+"/rest/v1/church_families?select=id,family_name&id=eq."+encodeURIComponent(assignment.family_id)+"&jumuia_id=eq."+encodeURIComponent(j.id)+"&status=eq.active&limit=1",{headers:{apikey:anon,Authorization:"Bearer "+access},cache:"no-store"});
+      const fRows=fRes.ok?await fRes.json() as Array<{id:string;family_name:string}>:[];
+      family=fRows[0]||null;
+     }
+     if(z)community={jumuia_id:j.id,jumuia_name_snapshot:j.name,zone_id:z.id,zone_name_snapshot:z.name,family_id:family?.id||null,family_name_snapshot:family?.family_name||null};
+    }
+   }
+  }
   const phone=normalizeKenyanPhone(body.phone);
   if(!phone)return NextResponse.json({error:"Enter a valid Safaricom or supported Kenyan mobile number."},{status:400});
   const purpose=body.purpose==="resource"?"resource":body.purpose==="giving"?"giving":null;
@@ -31,7 +57,7 @@ export async function POST(request:NextRequest){
    amount=Number(body.amount_kes);
    if(!categories.has(category)||!Number.isSafeInteger(amount)||amount<1||amount>1000000)
     return NextResponse.json({error:"Check the giving category and amount."},{status:400});
-   const saved=await fetch(base+"/rest/v1/giving_intents",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({user_id:user.id,giving_category:category,amount_kes:amount,phone,status:"pending"}),cache:"no-store"});
+   const saved=await fetch(base+"/rest/v1/giving_intents",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({user_id:user.id,full_name_snapshot:fullName,login_id_snapshot:loginId,jumuia_id:community.jumuia_id,jumuia_name_snapshot:community.jumuia_name_snapshot,zone_id:community.zone_id,zone_name_snapshot:community.zone_name_snapshot,family_id:community.family_id,family_name_snapshot:community.family_name_snapshot,giving_category:category,amount_kes:amount,phone,status:"pending"}),cache:"no-store"});
    if(!saved.ok)return NextResponse.json({error:"Unable to create your giving record."},{status:403});
    const rows=await saved.json() as Array<{id:string}>;
    givingIntentId=rows[0]?.id;if(!givingIntentId)return NextResponse.json({error:"Giving record was not created."},{status:502});
@@ -51,7 +77,7 @@ export async function POST(request:NextRequest){
    description=item.title.slice(0,120);purposeLabel=item.title.slice(0,120);
   }
   const reference=newReference();
-  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,full_name_snapshot:fullName,login_id_snapshot:loginId,email_snapshot:user.email||null,purpose,purpose_label:purposeLabel,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
+  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,full_name_snapshot:fullName,login_id_snapshot:loginId,email_snapshot:user.email||null,jumuia_id:community.jumuia_id,jumuia_name_snapshot:community.jumuia_name_snapshot,zone_id:community.zone_id,zone_name_snapshot:community.zone_name_snapshot,family_id:community.family_id,family_name_snapshot:community.family_name_snapshot,purpose,purpose_label:purposeLabel,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
   if(!created.ok)return NextResponse.json({error:"Unable to securely create the payment record."},{status:503});
   const transactionRows=await created.json() as Array<{id:string}>;
   const transaction=transactionRows[0];if(!transaction?.id)return NextResponse.json({error:"Payment record was not created."},{status:503});
