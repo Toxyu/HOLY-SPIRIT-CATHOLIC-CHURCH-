@@ -25,7 +25,7 @@ export default function ReceiptView({transactionId}:{transactionId:string}){
   <div className="receipt-line"><span className="receipt-label">M-Pesa phone</span><span className="receipt-value">{receipt.phone}</span></div>
   <div className="receipt-line"><span className="receipt-label">Safaricom M-Pesa receipt</span><span className="receipt-value">{receipt.mpesa_receipt}</span></div>
   <div className="receipt-line"><span className="receipt-label">Church payment reference</span><span className="receipt-value">{receipt.account_reference}</span></div>
-  <div className="receipt-line"><span className="receipt-label">Jumuia entered for this tithe</span><span className="receipt-value">{receipt.jumuia_name_entered||receipt.jumuia_name||"Not supplied"}</span></div>
+  <div className="receipt-line"><span className="receipt-label">Jumuiya entered for this tithe</span><span className="receipt-value">{receipt.jumuia_name_entered||receipt.jumuia_name||"Not supplied"}</span></div>
   <div className="receipt-line"><span className="receipt-label">Zone entered for this tithe</span><span className="receipt-value">{receipt.zone_name_entered||receipt.zone_name||"Not supplied"}</span></div>
   <div className="receipt-line"><span className="receipt-label">Family</span><span className="receipt-value">{receipt.family_name||"Not supplied"}</span></div>
   <p style={{marginTop:24,fontSize:13,color:"#555"}}>This receipt is generated only after server-side verification of the M-Pesa transaction. Keep the M-Pesa receipt code for independent reconciliation. This digital receipt is an official church record; it does not replace the Safaricom confirmation message.</p>
