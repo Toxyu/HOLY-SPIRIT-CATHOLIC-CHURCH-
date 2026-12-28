@@ -19,7 +19,7 @@ export async function POST(request:NextRequest){
   if(!phone)return NextResponse.json({error:"Enter a valid Safaricom or supported Kenyan mobile number."},{status:400});
   const purpose=body.purpose==="resource"?"resource":body.purpose==="giving"?"giving":null;
   if(!purpose)return NextResponse.json({error:"Select a valid payment option."},{status:400});
-  let amount=0,givingIntentId:string|null=null,resourceId:string|null=null,description="";
+  let amount=0,givingIntentId:string|null=null,resourceId:string|null=null,description="",purposeLabel="";
   const headers={apikey:anon,Authorization:"Bearer "+access};
   if(purpose==="giving"){
    const category=typeof body.category==="string"?body.category:"";
@@ -30,7 +30,7 @@ export async function POST(request:NextRequest){
    if(!saved.ok)return NextResponse.json({error:"Unable to create your giving record."},{status:403});
    const rows=await saved.json() as Array<{id:string}>;
    givingIntentId=rows[0]?.id;if(!givingIntentId)return NextResponse.json({error:"Giving record was not created."},{status:502});
-   description="Church "+category;
+   description="Church "+category;purposeLabel=category;
   }else{
    resourceId=typeof body.resource_id==="string"?body.resource_id:"";
    if(!/^[0-9a-f-]{36}$/i.test(resourceId))return NextResponse.json({error:"Select a valid resource."},{status:400});
@@ -43,17 +43,17 @@ export async function POST(request:NextRequest){
    amount=Number(item.price_kes);
    const fixed=["mass readings","pamphlets","mass songs"].includes((item.resource_type||"").trim().toLowerCase());
    if(!Number.isSafeInteger(amount)||amount<1||(fixed&&amount!==20))return NextResponse.json({error:"The published resource price is invalid. Contact the church office."},{status:409});
-   description="Church resource";
+   description=item.title.slice(0,120);purposeLabel=item.title.slice(0,120);
   }
   const reference=newReference();
-  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,purpose,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
+  const created=await fetch(supabaseUrl("/rest/v1/mpesa_transactions"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({user_id:user.id,purpose,purpose_label:purposeLabel,giving_intent_id:givingIntentId,resource_id:resourceId,amount_kes:amount,phone,account_reference:reference,status:"initiated"}),cache:"no-store"});
   if(!created.ok)return NextResponse.json({error:"Unable to securely create the payment record."},{status:503});
   const transactionRows=await created.json() as Array<{id:string}>;
   const transaction=transactionRows[0];if(!transaction?.id)return NextResponse.json({error:"Payment record was not created."},{status:503});
   try{
    const stk=await initiateStk({phone,amount,accountReference:reference,transactionDesc:description});
    await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+transaction.id),{method:"PATCH",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({merchant_request_id:stk.MerchantRequestID,checkout_request_id:stk.CheckoutRequestID,status:"pending"}),cache:"no-store"});
-   return NextResponse.json({status:"pending",message:stk.CustomerMessage||"STK Push sent. Enter your M-Pesa PIN on your phone to complete payment.",transaction_id:transaction.id},{status:202,headers:{"Cache-Control":"no-store"}});
+   return NextResponse.json({status:"pending",message:stk.CustomerMessage||"STK Push sent. Enter your M-Pesa PIN on your phone to complete payment.",transaction_id:transaction.id,purpose_label:purposeLabel,amount_kes:amount},{status:202,headers:{"Cache-Control":"no-store"}});
   }catch(error){
    const reason=error instanceof Error?error.message:"Safaricom could not initiate the STK request";
    await fetch(supabaseUrl("/rest/v1/rpc/fail_mpesa_payment"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json"}),body:JSON.stringify({p_transaction_id:transaction.id,p_result_code:"STK_INIT_FAILED",p_result_description:reason.slice(0,250),p_callback_payload:null}),cache:"no-store"}).catch(()=>undefined);
