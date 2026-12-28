@@ -16,7 +16,7 @@ export async function POST(request:NextRequest){
  const expected=process.env.USSD_CALLBACK_SECRET?.trim()||"";if(expected.length<32)return reply("END Service temporarily unavailable. Please use the church website.");
  const raw=await request.text();if(raw.length>4096)return reply("END Invalid request.");
  const contentType=request.headers.get("content-type")||"";let fields:Record<string,unknown>={};
- try{if(contentType.includes("application/json"))fields=JSON.parse(raw) as Record<string,unknown>;else for(const [key,value] of new URLSearchParams(raw))fields[key]=value;}catch{return reply("END Invalid request format.");}
+ try{if(contentType.includes("application/json")){const parsed=JSON.parse(raw) as unknown;if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))return reply("END Invalid request format.");fields=parsed as Record<string,unknown>;}else for(const [key,value] of new URLSearchParams(raw))fields[key]=value;}catch{return reply("END Invalid request format.");}
  const headerToken=request.headers.get("x-ussd-secret")||request.headers.get("x-callback-secret")||"";const bearer=(request.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");const bodyToken=typeof fields.token==="string"?fields.token:typeof fields.secret==="string"?fields.secret:"";
  if(![headerToken,bearer,bodyToken].some(value=>value&&secureEqual(value,expected)))return reply("END Not authorised.");
  const sessionId=typeof fields.sessionId==="string"?fields.sessionId:typeof fields.session_id==="string"?fields.session_id:"";
