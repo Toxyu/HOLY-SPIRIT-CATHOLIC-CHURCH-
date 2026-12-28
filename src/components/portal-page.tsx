@@ -39,7 +39,7 @@ export function PortalPage({kind}:{kind:Kind}) {
  useEffect(()=>{if(kind!=="giving")return;let active=true;fetch("/api/community/me",{cache:"no-store"}).then(async r=>r.ok?r.json():null).then(data=>{if(active)setMyCommunity(data?.assignment||null)}).catch(()=>{if(active)setMyCommunity(null)});return()=>{active=false}},[kind]);
  useEffect(()=>{if(kind!=="community")return;let active=true;
   fetch("/api/notices",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("failed");return r.json()}).then(rows=>{if(active)setNotices(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setError("Published church notices are temporarily unavailable.")});
-  fetch("/api/community",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("failed");return r.json()}).then(rows=>{if(active)setVerifiedJumuiya(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setError("Verified Jumuiya directory is temporarily unavailable.")});
+  fetch("/api/community",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("failed");return r.json()}).then(rows=>{if(active){const directory=Array.isArray(rows)?rows as JumuiyaRow[]:[];setVerifiedJumuiya(directory);const requested=new URLSearchParams(window.location.search).get("jumuia");if(requested&&directory.some(item=>item.id===requested))setRequestJumuiya(requested);}}).catch(()=>{if(active)setError("Verified Jumuiya directory is temporarily unavailable.")});
   fetch("/api/community/me",{cache:"no-store"}).then(async r=>r.ok?r.json():null).then(data=>{if(active){setMyCommunity(data?.assignment||null);setMyGroups(Array.isArray(data?.groups)?data.groups:[])}}).catch(()=>{if(active)setMyCommunity(null)});
   return()=>{active=false};
  },[kind]);
