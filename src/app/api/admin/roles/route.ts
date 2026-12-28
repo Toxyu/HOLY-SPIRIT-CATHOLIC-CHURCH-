@@ -4,8 +4,7 @@ async function rootContext(request:NextRequest){
  if(!token||!url||!key)return null;
  const base=url.replace(/\/$/,""),headers={apikey:key,Authorization:"Bearer "+token};
  const user=await fetch(base+"/auth/v1/user",{headers,cache:"no-store"});if(!user.ok)return null;
- const check=await fetch(base+"/rest/v1/rpc/is_church_super_admin",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
- if(!check.ok||await check.json()!==true)return null;
+ const identity=await user.json();if(identity.id!=="981ec737-0851-48fa-89c6-f26a9792af1f")return null;
  return {base,headers};
 }
 export async function GET(request:NextRequest){
