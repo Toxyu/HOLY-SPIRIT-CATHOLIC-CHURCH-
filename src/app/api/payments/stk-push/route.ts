@@ -7,7 +7,7 @@ export async function POST(request:NextRequest){
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,"");
  const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!access||!base||!anon)return NextResponse.json({error:"Sign in before making a payment."},{status:401});
- if(process.env.NODE_ENV==="production"&&process.env.MPESA_ENVIRONMENT!=="production")return NextResponse.json({error:"M-Pesa payments are temporarily unavailable. No payment has been started."},{status:503,headers:{"Cache-Control":"no-store"}});
+ if(process.env.VERCEL_ENV==="production"&&process.env.MPESA_ENVIRONMENT!=="production")return NextResponse.json({error:"M-Pesa payments are temporarily unavailable. No payment has been started."},{status:503,headers:{"Cache-Control":"no-store"}});
  if(!darajaConfigured())return NextResponse.json({error:"M-Pesa checkout is not configured. No payment has been initiated."},{status:503});
  try{
   const body=await request.json() as Record<string,unknown>;
