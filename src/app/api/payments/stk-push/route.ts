@@ -64,7 +64,7 @@ export async function POST(request:NextRequest){
    if(!categories.has(category)||!Number.isSafeInteger(amount)||amount<1||amount>1000000)
     return NextResponse.json({error:"Check the giving category and amount."},{status:400});
    if(category==="Tithe"&&jumuiaNameEntered.length<2)
-    return NextResponse.json({error:"Enter the Jumuia name for this tithe record."},{status:400});
+    return NextResponse.json({error:"Enter the Jumuiya name for this tithe record."},{status:400});
    const saved=await fetch(base+"/rest/v1/giving_intents",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({user_id:user.id,full_name_snapshot:profileName,payer_name_entered:payerName,mpesa_account_name_entered:mpesaAccountName||null,login_id_snapshot:loginId,jumuia_id:community.jumuia_id,jumuia_name_snapshot:community.jumuia_name_snapshot,zone_id:community.zone_id,zone_name_snapshot:community.zone_name_snapshot,family_id:community.family_id,family_name_snapshot:community.family_name_snapshot,jumuia_name_entered:category==="Tithe"?jumuiaNameEntered:null,zone_name_entered:category==="Tithe"?(zoneNameEntered||null):null,giving_category:category,amount_kes:amount,phone,status:"pending"}),cache:"no-store"});
    if(!saved.ok)return NextResponse.json({error:"Unable to create your giving record."},{status:403});
    const rows=await saved.json() as Array<{id:string}>;
