@@ -7,6 +7,7 @@ export async function POST(request:NextRequest){
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,"");
  const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!access||!base||!anon)return NextResponse.json({error:"Sign in before making a payment."},{status:401});
+ if(process.env.NODE_ENV==="production"&&process.env.MPESA_ENVIRONMENT!=="production")return NextResponse.json({error:"M-Pesa payments are temporarily unavailable. No payment has been started."},{status:503,headers:{"Cache-Control":"no-store"}});
  if(!darajaConfigured())return NextResponse.json({error:"M-Pesa checkout is not configured. No payment has been initiated."},{status:503});
  try{
   const body=await request.json() as Record<string,unknown>;
@@ -54,7 +55,7 @@ export async function POST(request:NextRequest){
    await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+transaction.id),{method:"PATCH",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({merchant_request_id:stk.MerchantRequestID,checkout_request_id:stk.CheckoutRequestID,status:"pending"}),cache:"no-store"});
    return NextResponse.json({status:"pending",message:stk.CustomerMessage||"STK Push sent. Enter your M-Pesa PIN on your phone to complete payment.",transaction_id:transaction.id},{status:202,headers:{"Cache-Control":"no-store"}});
   }catch{
-   await fetch(supabaseUrl("/rest/v1/mpesa_transactions?id=eq."+transaction.id),{method:"PATCH",headers:supabaseAdminHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({status:"failed",result_description:"STK request could not be initiated"}),cache:"no-store"});
+   await fetch(supabaseUrl("/rest/v1/rpc/fail_mpesa_payment"),{method:"POST",headers:supabaseAdminHeaders({"Content-Type":"application/json"}),body:JSON.stringify({p_transaction_id:transaction.id,p_result_code:"STK_INIT_FAILED",p_result_description:"STK request could not be initiated",p_callback_payload:null}),cache:"no-store"}).catch(()=>undefined);
    return NextResponse.json({error:"Safaricom could not initiate the STK prompt. No payment was confirmed; please retry."},{status:502});
   }
  }catch{return NextResponse.json({error:"Unable to start the payment. Please try again."},{status:400});}
