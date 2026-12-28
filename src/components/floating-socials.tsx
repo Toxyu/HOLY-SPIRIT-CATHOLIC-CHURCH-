@@ -1,3 +1,7 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
 const socials = [
   { name: "Instagram", className: "float-instagram", path: <><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></> },
   { name: "Facebook", className: "float-facebook", path: <path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.4C17.1 1.2 16 1 14.5 1 11.3 1 9 2.9 9 6.4V9H6v4h3v8z"/> },
@@ -5,15 +9,56 @@ const socials = [
   { name: "TikTok", className: "float-tiktok", path: <path d="M19.6 7.1a6.1 6.1 0 0 1-3.8-1.3v8.1a6.2 6.2 0 1 1-5.3-6.1v3.3a2.9 2.9 0 1 0 2 2.8V1.5h3.3c.2 2.1 1.7 3.8 3.8 4.1v1.5Z"/> },
 ];
 
+const IDLE_DELAY = 4200;
+
 export function FloatingSocials() {
+  const [expanded, setExpanded] = useState(true);
+  const [pinned, setPinned] = useState(false);
+
+  const reveal = useCallback(() => {
+    setExpanded(true);
+  }, []);
+
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout>;
+    const revealAndSchedule = () => {
+      setExpanded(true);
+      if (pinned) return;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => setExpanded(false), IDLE_DELAY);
+    };
+    const events: Array<keyof WindowEventMap> = ["pointermove", "pointerdown", "touchstart", "keydown", "scroll"];
+    events.forEach((event) => window.addEventListener(event, revealAndSchedule, { passive: true }));
+    timeout = setTimeout(() => setExpanded(false), IDLE_DELAY);
+    return () => {
+      clearTimeout(timeout);
+      events.forEach((event) => window.removeEventListener(event, revealAndSchedule));
+    };
+  }, [pinned]);
+
+  const togglePinned = () => {
+    setPinned((value) => !value);
+    setExpanded(true);
+  };
+
   return (
     <>
-      <aside className="floating-social-rail" aria-label="Church social media references">
-        {socials.map((social) => (
-          <div className={`floating-social ${social.className}`} key={social.name} role="img" aria-label={`${social.name}: official profile link coming soon`} title={`${social.name} · Coming soon`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">{social.path}</svg>
-          </div>
-        ))}
+      <aside
+        className={`floating-social-rail ${expanded ? "is-expanded" : "is-collapsed"} ${pinned ? "is-pinned" : ""}`}
+        aria-label="Church social media references"
+        onMouseEnter={reveal}
+        onMouseLeave={() => { if (!pinned) setExpanded(false); }}
+      >
+        <button className="floating-social-toggle" type="button" onClick={togglePinned} aria-label={pinned ? "Unpin social media tabs" : "Keep social media tabs open"} aria-expanded={expanded}>
+          <span aria-hidden="true">{expanded ? "‹" : "›"}</span>
+        </button>
+        <div className="floating-social-items">
+          {socials.map((social) => (
+            <div className={`floating-social ${social.className}`} key={social.name} role="img" aria-label={`${social.name}: official profile link coming soon`} title={`${social.name} · Coming soon`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">{social.path}</svg>
+            </div>
+          ))}
+        </div>
       </aside>
       <div className="floating-whatsapp" role="img" aria-label="WhatsApp church contact coming soon" title="WhatsApp contact coming soon">
         <span className="whatsapp-tooltip">Need help? Chat with us</span>
