@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-type Receipt={receipt_number:string;transaction_id:string;payer_name:string;login_id:string;payment_purpose:string;payment_category:string;amount_kes:number;phone:string;mpesa_receipt:string;account_reference:string;jumuia_name:string|null;zone_name:string|null;family_name:string|null;issued_at:string};
+type Receipt={receipt_number:string;transaction_id:string;payer_name:string;login_id:string;payment_purpose:string;payment_category:string;amount_kes:number;phone:string;mpesa_receipt:string;account_reference:string;jumuia_name:string|null;zone_name:string|null;family_name:string|null;issued_at:string;name_evidence:{payer_name_entered:string;profile_name_snapshot:string|null;mpesa_account_name_entered:string|null;provider_payer_name:string|null;name_match_status:string}|null};
 export default function ReceiptView({transactionId}:{transactionId:string}){
  const [receipt,setReceipt]=useState<Receipt|null>(null);const [error,setError]=useState("");const [resourceId,setResourceId]=useState("");
  useEffect(()=>{const q=new URLSearchParams(window.location.search);setResourceId(q.get("resource")||"");let active=true;fetch("/api/payments/receipt?id="+encodeURIComponent(transactionId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Receipt unavailable.");return d as Receipt}).then(d=>{if(active)setReceipt(d)}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Unable to load receipt.")});return()=>{active=false}},[transactionId]);
@@ -14,6 +14,10 @@ export default function ReceiptView({transactionId}:{transactionId:string}){
   </div>
   <div style={{display:"flex",justifyContent:"space-between",gap:12,margin:"20px 0",flexWrap:"wrap"}}><div><small style={{color:"#666"}}>CHURCH RECEIPT NUMBER</small><div style={{fontSize:20,fontWeight:700}}>{receipt.receipt_number}</div></div><div style={{textAlign:"right"}}><small style={{color:"#666"}}>ISSUED (EAT)</small><div style={{fontWeight:600}}>{issued}</div></div></div>
   <div className="receipt-line"><span className="receipt-label">Payer name (entered)</span><span className="receipt-value">{receipt.payer_name}</span></div>
+  <div className="receipt-line"><span className="receipt-label">Profile name on member account</span><span className="receipt-value">{receipt.name_evidence?.profile_name_snapshot||"Not available"}</span></div>
+  <div className="receipt-line"><span className="receipt-label">M-Pesa account name supplied</span><span className="receipt-value">{receipt.name_evidence?.mpesa_account_name_entered||"Not supplied"}</span></div>
+  <div className="receipt-line"><span className="receipt-label">Name returned by Safaricom</span><span className="receipt-value">{receipt.name_evidence?.provider_payer_name||"Not returned in STK callback"}</span></div>
+  <div className="receipt-line"><span className="receipt-label">Name comparison</span><span className="receipt-value">{(receipt.name_evidence?.name_match_status||"provider_name_unavailable").replaceAll("_"," ")}</span></div>
   <div className="receipt-line"><span className="receipt-label">Permanent member login ID</span><span className="receipt-value">{receipt.login_id}</span></div>
   <div className="receipt-line"><span className="receipt-label">Payment purpose</span><span className="receipt-value">{receipt.payment_purpose.toUpperCase()}</span></div>
   <div className="receipt-line"><span className="receipt-label">Category / description</span><span className="receipt-value">{receipt.payment_category}</span></div>
