@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./youth.module.css";
+import { kenyaDateParts, kenyaDateKey, kenyaMonthRange, internationalObservances, type CalendarMarker } from "@/lib/church-calendar";
 
 type Tab = "discover" | "calendar" | "upcoming" | "updates" | "past" | "voices";
 type YouthEvent = {id:string;title:string;description:string;category:string;starts_at:string;ends_at:string|null;created_at:string;published_at:string|null;venue:string;group_slug:string|null;lifecycle_status:"upcoming"|"current"|"past"};
@@ -34,15 +35,10 @@ export default function YouthPage() {
   const [eventsLoading,setEventsLoading]=useState(true);
   const [eventsError,setEventsError]=useState("");
   const [updates,setUpdates]=useState<YouthNotice[]>([]);
-  const month = useMemo(() => {
-    const date = new Date();
-    date.setDate(1);
-    date.setMonth(date.getMonth() + monthOffset);
-    return date;
-  }, [monthOffset]);
-  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const start = (month.getDay() + 6) % 7;
-  const monthLabel = month.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
+  const [clock,setClock]=useState(()=>new Date()); const [holidays,setHolidays]=useState<CalendarMarker[]>([]); const [holidayError,setHolidayError]=useState("");
+  const today=kenyaDateParts(clock); const month=useMemo(()=>new Date(Date.UTC(today.year,today.month-1+monthOffset,1)),[today.year,today.month,monthOffset]); const year=month.getUTCFullYear(),monthNumber=month.getUTCMonth()+1; const days=new Date(Date.UTC(year,monthNumber,0)).getUTCDate(); const start=(new Date(Date.UTC(year,monthNumber-1,1)).getUTCDay()+6)%7; const monthLabel=new Intl.DateTimeFormat("en-KE",{month:"long",year:"numeric",timeZone:"Africa/Nairobi"}).format(month); const monthKey=String(monthNumber).padStart(2,"0"); const todayKey=`${today.year}-${String(today.month).padStart(2,"0")}-${String(today.day).padStart(2,"0")}`; const selectedKey=selectedDate===null?"":`${year}-${monthKey}-${String(selectedDate).padStart(2,"0")}`; const observances=useMemo(()=>internationalObservances(year),[year]); const nowLabel=new Intl.DateTimeFormat("en-KE",{timeZone:"Africa/Nairobi",dateStyle:"full",timeStyle:"medium"}).format(clock);
+  useEffect(()=>{const timer=window.setInterval(()=>setClock(new Date()),1000);return()=>window.clearInterval(timer)},[]);
+  useEffect(()=>{let active=true;fetch("/api/calendar/holidays?year="+year,{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Holiday feed unavailable");return r.json()}).then(rows=>{if(active)setHolidays(Array.isArray(rows)?rows:[])}).catch(()=>{if(active){setHolidays([]);setHolidayError("Kenya public holiday dates are temporarily unavailable.")}});return()=>{active=false}},[year]);
   useEffect(()=>{let active=true;
     fetch("/api/events?group=youth&status=all",{cache:"no-store"})
       .then(async response=>{if(!response.ok)throw new Error("Failed");return response.json()})
@@ -52,7 +48,7 @@ export default function YouthPage() {
     return()=>{active=false};
   },[]);
   useEffect(()=>{let active=true;fetch("/api/notices?group=youth",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Failed");return r.json()}).then(rows=>{if(active)setUpdates(Array.isArray(rows)?rows:[])}).catch(()=>{if(active)setEventsError("Youth updates are temporarily unavailable.")});return()=>{active=false}},[]);
-  const selectedEvents=events.filter(event=>{const d=new Date(event.starts_at);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth()&&(selectedDate===null||d.getDate()===selectedDate)});
+  const selectedEvents=events.filter(event=>kenyaDateKey(event.starts_at).startsWith(`${year}-${monthKey}-`)&&(selectedDate===null||kenyaDateKey(event.starts_at)===selectedKey));
   const upcomingEvents=events.filter(event=>event.lifecycle_status==="upcoming"||event.lifecycle_status==="current");
   const pastEvents=events.filter(event=>event.lifecycle_status==="past").sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
 
@@ -94,8 +90,8 @@ export default function YouthPage() {
         </div>}
 
         {tab === "calendar" && <div className={styles.calendarPanel} role="tabpanel">
-          <div className={styles.calendarTop}><div><p className={styles.cardEyebrow}>PLAN YOUR MONTH</p><h3>{monthLabel}</h3></div><div className={styles.monthControls}><button type="button" onClick={() => {setMonthOffset(v => v - 1);setSelectedDate(null);}} aria-label="Previous month">←</button><button type="button" onClick={() => {setMonthOffset(0);setSelectedDate(null);}}>Today</button><button type="button" onClick={() => {setMonthOffset(v => v + 1);setSelectedDate(null);}} aria-label="Next month">→</button></div></div>
-          <div className={styles.calendarGrid}>{weekdays.map(day => <b key={day}>{day}</b>)}{Array.from({length:start},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:days},(_,i)=><button key={i+1} type="button" className={selectedDate===i+1?styles.selectedDay:""} onClick={()=>setSelectedDate(i+1)}>{i+1}</button>)}</div>
+          <div className={styles.calendarTop}><div><p className={styles.cardEyebrow}>PLAN YOUR MONTH</p><h3>{monthLabel}</h3><p className={styles.calendarHint}>Nairobi live time · {nowLabel}</p></div><div className={styles.monthControls}><button type="button" onClick={() => {setMonthOffset(v => v - 1);setSelectedDate(null);}} aria-label="Previous month">←</button><button type="button" onClick={() => {setMonthOffset(v => v + 1);setSelectedDate(null);}} aria-label="Next month">→</button></div></div>
+          <div className={styles.calendarGrid}>{weekdays.map(day => <b key={day}>{day}</b>)}{Array.from({length:start},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:days},(_,i)=>{const day=i+1;const dateKey=`${year}-${monthKey}-${String(day).padStart(2,"0")}`;const sunday=new Date(Date.UTC(year,monthNumber-1,day)).getUTCDay()===0;const markers=[...holidays,...observances].filter(marker=>marker.date===dateKey);return <button key={day} type="button" className={[selectedDate===day?styles.selectedDay:"",dateKey===todayKey?styles.todayDay:"",sunday?styles.sundayDay:"",markers.length?styles.markedDay:""].filter(Boolean).join(" ")} onClick={()=>setSelectedDate(selectedDate===day?null:day)} aria-label={dateKey+(sunday?", Sunday Holy Mass":"")+(markers.length?", "+markers.map(m=>m.title).join(", "):"")}>{day}{sunday&&<small>✝</small>}{markers.length>0&&<small>•</small>}</button>})}</div><div className={styles.calendarHint}>Every Sunday · Holy Mass celebration</div>{holidayError&&<p className={styles.notice}>{holidayError}</p>}{selectedDate!==null&&<div className={styles.calendarHint}><strong>{selectedKey}</strong>{new Date(Date.UTC(year,monthNumber-1,selectedDate)).getUTCDay()===0&&<p>Sunday · Holy Mass celebration</p>}{[...holidays,...observances].filter(m=>m.date===selectedKey).map(m=><p key={m.title}>{m.title} · {m.scope}</p>)}</div>}
           <div className={styles.calendarHint}><span>●</span>{eventsLoading?"Loading published youth activities…":selectedDate ? `Showing youth activities on ${month.toLocaleDateString("en-KE",{month:"long"})} ${selectedDate}.` : "Select a date to filter published youth activities."}</div>
           {eventsError&&<p className={styles.notice} role="alert">{eventsError}</p>}
           <div className={styles.youthEventList}>{selectedEvents.map(event=><article key={event.id} className={styles.emptyPanel}><p className={styles.cardEyebrow}>{event.category}</p><h3>{event.title}</h3><p>{event.description}</p><p><strong>{new Date(event.starts_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"})}</strong> · {event.venue}</p></article>)}</div>
