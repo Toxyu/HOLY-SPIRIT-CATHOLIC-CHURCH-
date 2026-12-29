@@ -36,8 +36,8 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   const publishAt=publishRaw?new Date(publishRaw):null;
   const expires=expiresRaw?new Date(expiresRaw):null;
   const fixedPrice=["mass readings","pamphlets","mass songs"].includes(type.toLowerCase());
-  if(title.length<3||title.length>160||description.length>2000||type.length<2||type.length>60||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==20)||(publishAt&&!Number.isFinite(publishAt.getTime()))||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=(publishAt?.getTime()??Date.now())))){
-   return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs must remain KES 20.":"Check the PDF title, description, price and publication dates."},{status:400});
+  if(title.length<3||title.length>160||description.length>2000||type.length<2||type.length>60||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==0&&price!==20)||(publishAt&&!Number.isFinite(publishAt.getTime()))||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=(publishAt?.getTime()??Date.now())))){
+   return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs must remain free or KES 20.":"Check the PDF title, description, price and publication dates."},{status:400});
   }
   const validGroups=["cwa","cma","mym","ysc","pmc","youth"];
   if(!["parish","group","zone","jumuia"].includes(audienceScope)||
