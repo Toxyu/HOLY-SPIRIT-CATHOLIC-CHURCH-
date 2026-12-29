@@ -11,7 +11,7 @@ type ResourceRow = { id:string; title:string; description:string; resource_type:
 type NoticeRow = {id:string;title:string;body:string;published_at:string|null;created_at:string;updated_at:string;expires_at:string|null;lifecycle_status:string};
 type JumuiyaRow = {id:string;name:string;code:string;meeting_place:string;meeting_schedule:string;church_zones:{id:string;name:string;code:string}};
 type MyCommunity = {status:string;membership_role:string;jumuia:{name:string;code:string}|null;zone:{name:string;code:string}|null;family:{family_name:string}|null;groups?:Array<{group_slug:string;membership_role:string}>};
-const links=[{label:"Home",href:"/"},{label:"Groups",href:"/groups"},{label:"Youth",href:"/youth"},{label:"Giving",href:"/giving"},{label:"Resources",href:"/resources"},{label:"Calendar",href:"/calendar"},{label:"Community",href:"/community"},{label:"Jumuiya",href:"/jumuiya"}];
+const links=[{label:"Home",href:"/"},{label:"Groups",href:"/groups"},{label:"Youth",href:"/youth"},{label:"Giving",href:"/giving"},{label:"Resources",href:"/resources"},{label:"Calendar",href:"/calendar"},{label:"Community",href:"/community"}];
 const weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const groups=[{name:"CWA",full:"Catholic Women Association",href:"/groups/cwa",icon:"✿"},{name:"CMA",full:"Catholic Men Association",href:"/groups/cma",icon:"✥"},{name:"MYM",full:"Missionary Youth Movement",href:"/groups/mym",icon:"✦"},{name:"YSC",full:"Youth Serving Christ",href:"/groups/ysc",icon:"✧"},{name:"PMC",full:"Pontifical Missionary Childhood",href:"/groups/pmc",icon:"✝"},{name:"Youth",full:"Youth community",href:"/youth",icon:"♬"}];
 
