@@ -3,7 +3,7 @@ import {getTemporalStatus} from "@/lib/temporal";
 export async function GET(request:NextRequest){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!url||!key)return NextResponse.json({error:"Church notices service is not configured."},{status:503});
- const query=new URLSearchParams({select:"id,title,body,category,group_slug,published,published_at,created_at,updated_at,expires_at,archived_at",published:"eq.true",archived_at:"is.null",order:"published_at.desc.nullslast",limit:"100"});
+ const query=new URLSearchParams({select:"id,title,body,category,group_slug,jumuia_id,zone_id,published,published_at,created_at,updated_at,expires_at,archived_at",published:"eq.true",archived_at:"is.null",order:"published_at.desc.nullslast",limit:"100"});
  const group=request.nextUrl.searchParams.get("group");
  if(group){
   if(!["cwa","cma","mym","ysc","pmc","youth"].includes(group))return NextResponse.json({error:"Invalid notice group."},{status:400});
