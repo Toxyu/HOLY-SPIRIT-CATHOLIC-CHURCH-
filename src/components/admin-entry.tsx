@@ -16,7 +16,7 @@ export default function AdminEntry() {
     const response = await fetch("/api/admin/access", { cache: "no-store" });
     if (!response.ok) return false;
     const data = await response.json();
-    return data.allowed === true && ["admin", "finance", "coordinator"].includes(data.role);
+    return data.allowed === true && ["admin", "finance", "group_leader"].includes(data.role);
   }
 
   useEffect(() => {
