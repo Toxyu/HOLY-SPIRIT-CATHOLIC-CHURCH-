@@ -23,11 +23,11 @@ export async function getResourceAudienceAccess(base:string,key:string,token?:st
  const access:ResourceAudienceAccess={...empty,userId:user.id};
  const [roleResponse,groupResponse,assignmentResponse]=await Promise.all([
   fetch(base+"/rest/v1/staff_roles?select=role&user_id=eq."+encodeURIComponent(user.id)+"&role=eq.admin&limit=1",{headers,cache:"no-store"}),
-  fetch(base+"/rest/v1/group_memberships?select=group_slug&user_id=eq."+encodeURIComponent(user.id)+"&status=eq.active&or=(effective_until.is.null,effective_until.gt."+encodeURIComponent(new Date().toISOString())+")",{headers,cache:"no-store"}),
+  fetch(base+"/rest/v1/group_memberships?select=group_slug,jumuia_id,zone_id&user_id=eq."+encodeURIComponent(user.id)+"&status=eq.active&or=(effective_until.is.null,effective_until.gt."+encodeURIComponent(new Date().toISOString())+")",{headers,cache:"no-store"}),
   fetch(base+"/rest/v1/member_community_assignments?select=jumuia_id&user_id=eq."+encodeURIComponent(user.id)+"&status=eq.active&or=(effective_until.is.null,effective_until.gt."+encodeURIComponent(new Date().toISOString())+")",{headers,cache:"no-store"})
  ]);
  if(roleResponse.ok){const rows=await roleResponse.json() as Array<{role:string}>;access.isAdmin=user.id==="981ec737-0851-48fa-89c6-f26a9792af1f"||rows.some(row=>row.role==="admin");}
- if(groupResponse.ok){const rows=await groupResponse.json() as Array<{group_slug:string}>;for(const row of rows)if(row.group_slug)access.groups.add(row.group_slug);}
+ if(groupResponse.ok){const rows=await groupResponse.json() as Array<{group_slug:string;jumuia_id:string|null;zone_id:string|null}>;for(const row of rows){if(row.group_slug)access.groups.add(row.group_slug);if(row.jumuia_id)access.jumuias.add(row.jumuia_id);if(row.zone_id)access.zones.add(row.zone_id);}}
  if(assignmentResponse.ok){
   const rows=await assignmentResponse.json() as Array<{jumuia_id:string}>;
   for(const row of rows)if(row.jumuia_id)access.jumuias.add(row.jumuia_id);
