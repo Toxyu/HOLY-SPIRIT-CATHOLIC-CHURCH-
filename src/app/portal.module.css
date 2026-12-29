@@ -204,3 +204,19 @@
 .jumuiyaCommunityLink{color:#3d5c43;text-decoration:none;font:inherit}.jumuiyaCommunityLink:hover{text-decoration:underline;color:#986f34}
 :global(html[data-church-theme="midnight"]) .jumuiyaCommunityLink{color:#e5c477}
 :global(html[data-church-theme="pentecost"]) .jumuiyaCommunityLink{color:#7a3e2d}
+
+
+/* Administration workspace: clear role-aware section tabs and smooth navigation. */
+:global(html){scroll-behavior:smooth;scroll-padding-top:112px}
+.adminTabs{display:flex!important;align-items:center;gap:8px!important;flex:1 1 100%;min-width:0;padding:9px 0 11px;overflow-x:auto!important;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#b99551 transparent}
+.adminTabs .adminTab{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border:1px solid rgba(218,190,130,.28);border-radius:7px;background:rgba(255,255,255,.055);color:#e9dfc9;text-decoration:none;font:700 10px Arial,sans-serif;letter-spacing:.035em;white-space:nowrap;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.adminTabs .adminTab:hover,.adminTabs .adminTab:focus-visible{background:#d7b96f;color:#14291f;border-color:#d7b96f;transform:translateY(-1px);outline:none}
+.adminTabs .adminTabFinance{background:rgba(190,151,75,.16);border-color:#c49c55;color:#f1d28a}
+.adminMediaSection{scroll-margin-top:120px;margin:0 auto;max-width:1200px;padding:30px clamp(18px,5vw,64px) 8px;background:linear-gradient(180deg,rgba(17,43,34,.04),transparent)}
+.adminSectionHeading{max-width:850px;margin:0 auto 22px;padding:20px 0 18px;border-bottom:1px solid rgba(185,149,81,.35)}
+.adminSectionHeading>span{font:700 9px Arial,sans-serif;letter-spacing:.18em;color:#a17b3c}
+.adminSectionHeading h2{margin:9px 0;color:#17382a;font:500 clamp(25px,3.5vw,38px) Cinzel,Georgia,serif}
+.adminSectionHeading p{margin:0;color:#746c5c;font:13px/1.65 Arial,sans-serif}
+#admin-overview,#event-management,#membership-management,#giving-management,#staff-access{scroll-margin-top:112px}
+@media(max-width:760px){.adminTabs{order:4!important;flex:0 0 100%!important;width:100%;padding:9px 0 12px;gap:7px!important}.adminTabs .adminTab{min-height:40px;padding:0 12px;font-size:10px}.adminMediaSection{padding:22px 5vw 5px}}
+@media(prefers-reduced-motion:reduce){:global(html){scroll-behavior:auto}.adminTabs .adminTab{transition:none}}
