@@ -13,7 +13,6 @@ type JumuiyaRow = {id:string;name:string;code:string;meeting_place:string;meetin
 type MyCommunity = {status:string;membership_role:string;jumuia:{name:string;code:string}|null;zone:{name:string;code:string}|null;family:{family_name:string}|null;groups?:Array<{group_slug:string;membership_role:string}>};
 const links=[{label:"Home",href:"/"},{label:"Groups",href:"/groups"},{label:"Youth",href:"/youth"},{label:"Giving",href:"/giving"},{label:"Resources",href:"/resources"},{label:"Calendar",href:"/calendar"},{label:"Community",href:"/community"},{label:"Jumuiya",href:"/jumuiya"}];
 const weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const titheCommunityDirectory=[{zone:"Mount Olive",jumuia:["St Anthony","St Rita","St Agatha","St Dominic Savio"]},{zone:"Mount Tabor",jumuia:["St Teresia of Avilla","St Don Bosco","Charles Lwanga","St Joseph Mukasa"]},{zone:"Mount Nebo",jumuia:["St Fransisco","St Lucia","St Jacinta"]},{zone:"Mount Moriah",jumuia:["St James","St Camillus","Archangel Raphael"]}];
 const groups=[{name:"CWA",full:"Catholic Women Association",href:"/groups/cwa",icon:"✿"},{name:"CMA",full:"Catholic Men Association",href:"/groups/cma",icon:"✥"},{name:"MYM",full:"Missionary Youth Movement",href:"/groups/mym",icon:"✦"},{name:"YSC",full:"Youth Serving Christ",href:"/groups/ysc",icon:"✧"},{name:"PMC",full:"Pontifical Missionary Childhood",href:"/groups/pmc",icon:"✝"},{name:"Youth",full:"Youth community",href:"/youth",icon:"♬"}];
 
 export function PortalPage({kind}:{kind:Kind}) {
