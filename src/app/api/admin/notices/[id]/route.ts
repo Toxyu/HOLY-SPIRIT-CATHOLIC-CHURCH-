@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 async function context(request:NextRequest){
  const token=request.cookies.get("church_access_token")?.value,url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
- if(!token||!url||!key)return null;const base=url.replace(/\\/$/,""),headers={apikey:key,Authorization:"Bearer "+token};
+ if(!token||!url||!key)return null;const base=url.replace(/\/$/,""),headers={apikey:key,Authorization:"Bearer "+token};
  const auth=await fetch(base+"/auth/v1/user",{headers,cache:"no-store"});if(!auth.ok)return null;const user=await auth.json() as {id:string};
  const rr=await fetch(base+"/rest/v1/staff_roles?select=role&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"}),roles=rr.ok?await rr.json() as Array<{role:string}>:[];
  const isAdmin=user.id==="981ec737-0851-48fa-89c6-f26a9792af1f"||roles.some(x=>x.role==="admin");
