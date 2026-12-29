@@ -10,7 +10,10 @@ export async function POST(request:NextRequest){
  const user=await userResponse.json();
  const roleResponse=await fetch(base+"/rest/v1/staff_roles?select=role&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"});
  const roles=roleResponse.ok?await roleResponse.json():[];
- if(user.id!=="981ec737-0851-48fa-89c6-f26a9792af1f"&&!roles.some((r:{role:string})=>r.role==="admin"))return NextResponse.json({error:"Church administrator access is required."},{status:403});
+ const isAdmin=user.id==="981ec737-0851-48fa-89c6-f26a9792af1f"||roles.some((r:{role:string})=>r.role==="admin");
+ const membership=await fetch(base+"/rest/v1/group_memberships?select=group_slug,membership_role&membership_role=in.(coordinator,moderator,leader)&status=eq.active&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"});
+ const managed=membership.ok?await membership.json() as Array<{group_slug:string}>:[];
+ if(!isAdmin&&!managed.length)return NextResponse.json({error:"An active group leader or administrator role is required."},{status:403});
  try{
   const body=await request.json(),name=typeof body.file_name==="string"?body.file_name:"",mime=typeof body.mime_type==="string"?body.mime_type:"",size=Number(body.size);
   const max=mime.startsWith("video/")?100*1024*1024:mime==="application/pdf"?20*1024*1024:15*1024*1024;
