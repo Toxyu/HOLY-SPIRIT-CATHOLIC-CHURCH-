@@ -17,7 +17,7 @@ export function rejectCrossOrigin(request: NextRequest): NextResponse | null {
     return NextResponse.json({ error: "Cross-site requests are not allowed." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
   const contentType = request.headers.get("content-type") || "";
-  if (!contentType.toLowerCase().includes("application/json")) {
+  if (["POST", "PUT", "PATCH"].includes(request.method) && !contentType.toLowerCase().includes("application/json")) {
     return NextResponse.json({ error: "A JSON request is required." }, { status: 415, headers: { "Cache-Control": "no-store" } });
   }
   const length = Number(request.headers.get("content-length") || 0);
