@@ -1,14 +1,17 @@
 import {NextRequest,NextResponse} from "next/server";
+import {canAccessResourceAudience,getResourceAudienceAccess} from "@/lib/resource-audience";
 export async function GET(request:NextRequest,{params}:{params:Promise<{id:string}>}){
  const {id}=await params;if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid resource."},{status:400});
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;const access=request.cookies.get("church_access_token")?.value;
  if(!url||!key)return NextResponse.json({error:"Resource service is not configured."},{status:503});
  const base=url.endsWith("/")?url.slice(0,-1):url;const headers:Record<string,string>={apikey:key};if(access)headers.Authorization="Bearer "+access;
  try{
-  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,storage_path,requires_payment,published,expires_at,archived_at&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
+  const resourceResponse=await fetch(base+"/rest/v1/faith_resources?select=id,title,storage_path,requires_payment,published,expires_at,archived_at,audience_scope,audience_group_slug,audience_zone_id,audience_jumuia_id&id=eq."+id+"&limit=1",{headers,cache:"no-store"});
   if(!resourceResponse.ok)return NextResponse.json({error:"Unable to retrieve this resource."},{status:502});
   const rows=await resourceResponse.json();const resource=rows[0];
   if(!resource||!resource.published||resource.archived_at||(resource.expires_at&&Date.parse(resource.expires_at)<=Date.now())||!resource.storage_path)return NextResponse.json({error:"This resource is not currently available."},{status:404});
+  const audience=await getResourceAudienceAccess(base,key,access);
+  if(!canAccessResourceAudience(resource,audience))return NextResponse.json({error:"This PDF is reserved for its assigned church group, zone or Jumuiya."},{status:403});
   if(resource.requires_payment){
    if(!access)return NextResponse.json({error:"Sign in and complete the required payment before downloading."},{status:401});
    const entitlementResponse=await fetch(base+"/rest/v1/resource_entitlements?select=id&resource_id=eq."+id+"&limit=1",{headers:{apikey:key,Authorization:"Bearer "+access},cache:"no-store"});
