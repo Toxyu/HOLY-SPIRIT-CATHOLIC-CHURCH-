@@ -11,12 +11,17 @@ async function context(request:NextRequest){
  const user=await userResponse.json();
  const roleResponse=await fetch(base+"/rest/v1/staff_roles?select=role&user_id=eq."+user.id,{headers,cache:"no-store"});
  const roles=roleResponse.ok?await roleResponse.json():[];
- if(user.id!=="981ec737-0851-48fa-89c6-f26a9792af1f"&&!roles.some((r:{role:string})=>r.role==="admin"))return null;
- return {base,key,token,user};
+ const isRoot=user.id==="981ec737-0851-48fa-89c6-f26a9792af1f",isAdmin=isRoot||roles.some((r:{role:string})=>r.role==="admin");
+ const membership=await fetch(base+"/rest/v1/group_memberships?select=group_slug,membership_role&membership_role=in.(coordinator,moderator,leader)&status=eq.active&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"});
+ const assigned=membership.ok?await membership.json() as Array<{group_slug:string}>:[];
+ const managedGroups=[...new Set(assigned.map(row=>row.group_slug).filter(Boolean))];
+ if(!isAdmin&&!managedGroups.length)return null;
+ return {base,key,token,user,isAdmin,managedGroups};
 }
 export async function GET(request:NextRequest){
  const ctx=await context(request);if(!ctx)return NextResponse.json({error:"Master administrator access is required."},{status:403});
- const r=await fetch(ctx.base+"/rest/v1/church_media_posts?select=*&order=created_at.desc&limit=300",{headers:{apikey:ctx.key,Authorization:"Bearer "+ctx.token},cache:"no-store"});
+ const filter=!ctx.isAdmin?(ctx.managedGroups.length?"&group_slug=in.("+ctx.managedGroups.join(",")+")":"&id=eq.00000000-0000-0000-0000-000000000000"):"";
+ const r=await fetch(ctx.base+"/rest/v1/church_media_posts?select=*&order=created_at.desc&limit=300"+filter,{headers:{apikey:ctx.key,Authorization:"Bearer "+ctx.token},cache:"no-store"});
  if(!r.ok)return NextResponse.json({error:"Unable to load the media library."},{status:502});
  const rows=await r.json();
  const signedRows=await Promise.all(rows.map(async(post:{media?:{path:string;url?:string;mime_type:string;file_name:string;size:number}[]})=>{
@@ -47,7 +52,7 @@ export async function POST(request:NextRequest){
    const max=file.mime_type.startsWith("video/")?maxVideo:file.mime_type==="application/pdf"?maxPdf:maxImage;
    return Number(file.size)<=max;
   });
-  if(title.length<3||title.length>180||excerpt.length>1200||content.length>30000||!types.includes(postType)||(group&&!groups.includes(group))||category.length<2||category.length>80||files.length>8||!validFiles||(postType==="video"&&!files.some((f:{mime_type:string})=>f.mime_type.startsWith("video/")))||(postType==="document"&&!files.some((f:{mime_type:string})=>f.mime_type==="application/pdf")))return NextResponse.json({error:"Check the post details and media. Upload up to 8 supported files: images up to 15 MB, videos up to 100 MB and PDFs up to 20 MB."},{status:400});
+  if(title.length<3||title.length>180||excerpt.length>1200||content.length>30000||!types.includes(postType)||(group&&!groups.includes(group))||(!ctx.isAdmin&&(!group||!ctx.managedGroups.includes(group)))||category.length<2||category.length>80||files.length>8||!validFiles||(postType==="video"&&!files.some((f:{mime_type:string})=>f.mime_type.startsWith("video/")))||(postType==="document"&&!files.some((f:{mime_type:string})=>f.mime_type==="application/pdf")))return NextResponse.json({error:"Check the post details and media. Upload up to 8 supported files: images up to 15 MB, videos up to 100 MB and PDFs up to 20 MB."},{status:400});
   if((starts&&!Number.isFinite(starts.getTime()))||(ends&&(!Number.isFinite(ends.getTime())||(starts&&ends<=starts)))||(pubDate&&!Number.isFinite(pubDate.getTime()))||(expiry&&(!Number.isFinite(expiry.getTime())||expiry.getTime()<=(pubDate?.getTime()??Date.now()))))return NextResponse.json({error:"One or more dates are invalid. Activity end must follow its start and expiry must follow publication."},{status:400});
   const media=files.map((file:{path:string;mime_type:string;file_name:string;size:number})=>{uploaded.push(file.path);return {path:file.path,mime_type:file.mime_type,file_name:file.file_name,size:file.size};});
   const payload={title,excerpt,body:content,post_type:postType,category,group_slug:group,media,event_starts_at:starts?.toISOString()??null,event_ends_at:ends?.toISOString()??null,published,published_at:published?(pubDate?.toISOString()??new Date().toISOString()):null,expires_at:expiry?.toISOString()??null,created_by:ctx.user.id};
