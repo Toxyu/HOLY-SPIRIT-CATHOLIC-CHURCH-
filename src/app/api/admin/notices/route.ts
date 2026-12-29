@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 type Scope={isAdmin:boolean;isFinance:boolean;userId:string;base:string;headers:Record<string,string>;jumuiaIds:string[];zoneIds:string[]};
 async function context(request:NextRequest):Promise<Scope|null>{
  const token=request.cookies.get("church_access_token")?.value,url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
- if(!token||!url||!key)return null;const base=url.replace(/\\/$/,""),headers={apikey:key,Authorization:"Bearer "+token};
+ if(!token||!url||!key)return null;const base=url.replace(/\/$/,""),headers={apikey:key,Authorization:"Bearer "+token};
  const auth=await fetch(base+"/auth/v1/user",{headers,cache:"no-store"});if(!auth.ok)return null;const user=await auth.json() as {id:string};
  const roles=await fetch(base+"/rest/v1/staff_roles?select=role&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"});
  const staff=roles.ok?await roles.json() as Array<{role:string}>:[];
