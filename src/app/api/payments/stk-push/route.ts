@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {darajaConfigured,initiateStk,normalizeKenyanPhone,newReference,supabaseAdminHeaders,supabaseUrl} from "@/lib/daraja";
+import {canAccessResourceAudience,getResourceAudienceAccess} from "@/lib/resource-audience";
 export const runtime="nodejs";
 const categories=new Set(["Tithe","Offering","Thanksgiving","Building fund","Pastoral care","Community outreach"]);
 export async function POST(request:NextRequest){
@@ -79,10 +80,12 @@ export async function POST(request:NextRequest){
   }else{
    resourceId=typeof body.resource_id==="string"?body.resource_id:"";
    if(!/^[0-9a-f-]{36}$/i.test(resourceId))return NextResponse.json({error:"Select a valid resource."},{status:400});
-   const res=await fetch(base+"/rest/v1/faith_resources?select=id,title,resource_type,price_kes,requires_payment,published,expires_at,archived_at&id=eq."+resourceId+"&limit=1",{headers,cache:"no-store"});
+   const res=await fetch(base+"/rest/v1/faith_resources?select=id,title,resource_type,price_kes,requires_payment,published,expires_at,archived_at,audience_scope,audience_group_slug,audience_zone_id,audience_jumuia_id&id=eq."+resourceId+"&limit=1",{headers,cache:"no-store"});
    if(!res.ok)return NextResponse.json({error:"Unable to verify this resource."},{status:502});
-   const rows=await res.json() as Array<{id:string;title:string;resource_type:string;price_kes:number;requires_payment:boolean;published:boolean;expires_at:string|null;archived_at:string|null}>;
+   const rows=await res.json() as Array<{id:string;title:string;resource_type:string;price_kes:number;requires_payment:boolean;published:boolean;expires_at:string|null;archived_at:string|null;audience_scope?:string;audience_group_slug?:string|null;audience_zone_id?:string|null;audience_jumuia_id?:string|null}>;
    const item=rows[0];
+   const audience=await getResourceAudienceAccess(base,anon,access);
+   if(item&&!canAccessResourceAudience(item,audience))return NextResponse.json({error:"This PDF is reserved for its assigned church group, zone or Jumuiya."},{status:403});
    if(!item||!item.published||item.archived_at||(item.expires_at&&Date.parse(item.expires_at)<=Date.now())||!item.requires_payment)
     return NextResponse.json({error:"This resource is unavailable for purchase."},{status:404});
    amount=Number(item.price_kes);
