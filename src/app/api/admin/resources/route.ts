@@ -34,8 +34,8 @@ export async function POST(request:NextRequest){
   const expires=expiresRaw?new Date(expiresRaw):null;
   const publishAt=publishRaw?new Date(publishRaw):null;
   const fixedPrice=["mass readings","pamphlets","mass songs"].includes(type.toLowerCase());
-  if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>4*1024*1024||title.length<3||title.length>160||description.length>2000||type.length<2||type.length>60||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==0&&price!==20)||(publishAt&&(!Number.isFinite(publishAt.getTime())||publishAt.getTime()<=Date.now()))||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=(publishAt?.getTime()??Date.now())))){
-   return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs must be free or priced at KES 20.":"Upload a valid PDF up to 4 MB and provide a valid title, price and optional future expiry."},{status:400});
+  if(!(file instanceof File)||file.type!=="application/pdf"||file.size<1||file.size>4*1024*1024||title.length<3||title.length>160||description.length<10||description.length>2000||type.length<2||type.length>60||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==0&&price!==20)||(publishAt&&(!Number.isFinite(publishAt.getTime())||publishAt.getTime()<=Date.now()))||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=(publishAt?.getTime()??Date.now())))){
+   return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs must be free or priced at KES 20.":"Upload a valid PDF up to 4 MB and provide a title, a description of at least 10 characters, a valid price and optional future expiry."},{status:400});
   }
   const validGroups=["cwa","cma","mym","ysc","pmc","youth"];
   if(!["parish","group","zone","jumuia"].includes(audienceScope)||
