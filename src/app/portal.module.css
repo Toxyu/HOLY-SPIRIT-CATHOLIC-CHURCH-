@@ -220,3 +220,19 @@
 #admin-overview,#event-management,#membership-management,#giving-management,#staff-access{scroll-margin-top:112px}
 @media(max-width:760px){.adminTabs{order:4!important;flex:0 0 100%!important;width:100%;padding:9px 0 12px;gap:7px!important}.adminTabs .adminTab{min-height:40px;padding:0 12px;font-size:10px}.adminMediaSection{padding:22px 5vw 5px}}
 @media(prefers-reduced-motion:reduce){:global(html){scroll-behavior:auto}.adminTabs .adminTab{transition:none}}
+
+
+/* Finance accounts are a dedicated read/reconciliation workspace. */
+.financeOnly .content>*:not([data-finance-section]):not([role="alert"]):not([role="status"]){display:none!important}
+.financeOnly .adminTabs .adminTab:not([href="#admin-overview"]):not([href="#giving-management"]){display:none!important}
+.financeOnly #giving-management{scroll-margin-top:120px}
+.financeOnly [data-finance-section]{scroll-margin-top:120px}
+.financeOnly .content{padding-top:42px}
+.financeOnly [data-finance-section="intro"]{margin-top:0!important}
+.financeOnly [data-finance-section="giving"],.financeOnly [data-finance-section="totals"],.financeOnly [data-finance-section="ledger"],.financeOnly [data-finance-section="audit"]{margin:18px 0 28px}
+.financeOnly [data-finance-section="giving"] .resource{min-height:unset}
+.groupLeaderOnly .content{display:none!important}
+.groupLeaderOnly .adminTabs .adminTab:not([href="#admin-overview"]):not([href="#media-studio"]){display:none!important}
+.groupLeaderOnly .adminMediaSection{padding-top:28px}
+.groupLeaderOnly .adminSectionHeading{margin-bottom:12px}
+@media(max-width:760px){.financeOnly .content{padding-top:25px}.groupLeaderOnly .adminMediaSection{padding-left:5vw;padding-right:5vw}}
