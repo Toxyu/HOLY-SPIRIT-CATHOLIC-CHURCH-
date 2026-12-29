@@ -11,7 +11,7 @@ export async function GET(request:NextRequest){
  }
  const roleResponse=await fetch(base+"/rest/v1/staff_roles?select=role&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"});
  if(roleResponse.ok){const rows=await roleResponse.json();const role=rows[0]?.role;if(role==="admin"||role==="finance")return NextResponse.json({allowed:true,role,is_super_admin:false,user:{id:user.id,email:user.email,display_name:user.user_metadata?.display_name||""}},{headers:{"Cache-Control":"private, no-store"}});}
- const membershipResponse=await fetch(base+"/rest/v1/group_memberships?select=group_slug&membership_role=eq.coordinator&status=eq.active&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"});
- if(membershipResponse.ok){const rows=await membershipResponse.json();if(rows.length)return NextResponse.json({allowed:true,role:"coordinator",is_super_admin:false,user:{id:user.id,email:user.email,display_name:user.user_metadata?.display_name||""}},{headers:{"Cache-Control":"private, no-store"}});}
+ const membershipResponse=await fetch(base+"/rest/v1/group_memberships?select=group_slug,membership_role&membership_role=in.(coordinator,moderator,leader)&status=eq.active&user_id=eq."+encodeURIComponent(user.id),{headers,cache:"no-store"});
+ if(membershipResponse.ok){const rows=await membershipResponse.json() as Array<{group_slug:string;membership_role:string}>;if(rows.length)return NextResponse.json({allowed:true,role:"group_leader",managed_groups:[...new Set(rows.map(row=>row.group_slug).filter(Boolean))],is_super_admin:false,user:{id:user.id,email:user.email,display_name:user.user_metadata?.display_name||""}},{headers:{"Cache-Control":"private, no-store"}});}
  return NextResponse.json({allowed:false},{status:403});
 }
