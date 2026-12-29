@@ -16,7 +16,7 @@ async function context(request:NextRequest){
 export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}){
  const ctx=await context(request);if(!ctx)return NextResponse.json({error:"Administrator access is required."},{status:403});
  const {id}=await params;if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid PDF resource."},{status:400});
- const read=await fetch(ctx.base+"/rest/v1/faith_resources?select=id,title,description,resource_type,price_kes,storage_path,requires_payment,published,published_at,expires_at,archived_at&id=eq."+id,{headers:ctx.headers,cache:"no-store"});
+ const read=await fetch(ctx.base+"/rest/v1/faith_resources?select=id,title,description,resource_type,price_kes,storage_path,requires_payment,published,published_at,expires_at,archived_at,audience_scope,audience_group_slug,audience_zone_id,audience_jumuia_id&id=eq."+id,{headers:ctx.headers,cache:"no-store"});
  if(!read.ok)return NextResponse.json({error:"Unable to load this PDF record."},{status:502});
  const current=(await read.json())[0];if(!current)return NextResponse.json({error:"PDF resource not found."},{status:404});
  let newPath:string|undefined;
@@ -29,13 +29,37 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   const file=form.get("file");
   const publishRaw=String(form.get("publish_at")??"");
   const expiresRaw=String(form.get("expires_at")??"");
+  const audienceScope=String(form.get("audience_scope")??current.audience_scope??"parish");
+  const audienceGroup=String(form.get("audience_group_slug")??current.audience_group_slug??"").trim().toLowerCase();
+  const audienceZone=String(form.get("audience_zone_id")??current.audience_zone_id??"").trim();
+  const audienceJumuia=String(form.get("audience_jumuia_id")??current.audience_jumuia_id??"").trim();
   const publishAt=publishRaw?new Date(publishRaw):null;
   const expires=expiresRaw?new Date(expiresRaw):null;
   const fixedPrice=["mass readings","pamphlets","mass songs"].includes(type.toLowerCase());
   if(title.length<3||title.length>160||description.length>2000||type.length<2||type.length>60||!Number.isInteger(price)||price<0||price>100000||(fixedPrice&&price!==20)||(publishAt&&!Number.isFinite(publishAt.getTime()))||(expires&&(!Number.isFinite(expires.getTime())||expires.getTime()<=(publishAt?.getTime()??Date.now())))){
    return NextResponse.json({error:fixedPrice?"Mass Readings, Pamphlets and Mass Songs must remain KES 20.":"Check the PDF title, description, price and publication dates."},{status:400});
   }
+  const validGroups=["cwa","cma","mym","ysc","pmc","youth"];
+  if(!["parish","group","zone","jumuia"].includes(audienceScope)||
+    (audienceScope==="group"&&!validGroups.includes(audienceGroup))||
+    (audienceScope==="zone"&&!/^[0-9a-f-]{36}$/i.test(audienceZone))||
+    (audienceScope==="jumuia"&&!/^[0-9a-f-]{36}$/i.test(audienceJumuia))||
+    (audienceScope!=="group"&&audienceGroup)||(audienceScope!=="zone"&&audienceZone)||(audienceScope!=="jumuia"&&audienceJumuia)){
+    return NextResponse.json({error:"Choose one valid publication audience and its matching group, zone or Jumuiya."},{status:400});
+  }
+  if(audienceScope==="zone"){
+   const target=await fetch(ctx.base+"/rest/v1/church_zones?select=id&id=eq."+audienceZone+"&status=eq.verified",{headers:ctx.headers,cache:"no-store"});
+   if(!target.ok||(await target.json()).length!==1)return NextResponse.json({error:"Select a verified church zone."},{status:400});
+  }
+  if(audienceScope==="jumuia"){
+   const target=await fetch(ctx.base+"/rest/v1/jumuia_communities?select=id&id=eq."+audienceJumuia+"&status=eq.verified",{headers:ctx.headers,cache:"no-store"});
+   if(!target.ok||(await target.json()).length!==1)return NextResponse.json({error:"Select a verified Jumuiya."},{status:400});
+  }
   const patch:Record<string,unknown>={title,description,resource_type:type,price_kes:price,requires_payment:price>0};
+  patch.audience_scope=audienceScope;
+  patch.audience_group_slug=audienceScope==="group"?audienceGroup:null;
+  patch.audience_zone_id=audienceScope==="zone"?audienceZone:null;
+  patch.audience_jumuia_id=audienceScope==="jumuia"?audienceJumuia:null;
   if(form.has("publish_at"))patch.published_at=publishAt?.toISOString()??null;
   if(form.has("expires_at"))patch.expires_at=expires?.toISOString()??null;
   if(file instanceof File&&file.size>0){
